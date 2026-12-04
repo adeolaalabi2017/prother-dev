@@ -7,23 +7,24 @@ import { renderMarkdown } from "@/lib/markdown";
 import { cn } from "@/lib/utils";
 import { INITIALS_TILE, initialsOf } from "@/components/prother/initials";
 import { Breadcrumbs } from "@/lib/breadcrumbs";
-import { PostViewPing } from "@/components/prother/post-view-ping";
-import { AdSlot } from "@/components/prother/ad-slot";
-import { placementEnabled } from "@/lib/ad-config";
+import { getD1 } from "@/lib/d1/client";
+import { posts } from "@/lib/d1/schema";
+import { eq } from "drizzle-orm";
 import { createServerConvexClient } from "@/lib/convex";
 import { shadowBlogDetail } from "@/lib/data";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 import { extractDirectoryConnections } from "@/lib/journal-relations";
 import { JournalDirectoryBridge } from "@/components/prother/journal-directory-bridge";
 
-// ISR: rendered on first request, stored in the R2 incremental cache
-// (open-next.config.ts), regenerated in the background after 1h.
-// Shared across data centres, so most hits never boot the Next server.
-export const revalidate = 3600;
-
-// No build-time prerender: pages render on demand, then cache.
+// Prerendered at build time: one page per published post.
 export async function generateStaticParams() {
-  return [];
+  const db = await getD1();
+  if (!db) return [];
+  const rows = await db
+    .select({ slug: posts.slug })
+    .from(posts)
+    .where(eq(posts.status, "published"));
+  return rows.map((r) => ({ slug: r.slug }));
 }
 
 const SITE_BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
@@ -31,7 +32,7 @@ const SITE_BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
 type Params = { params: Promise<{ slug: string }> };
 
 async function getPublishedPost(slug: string) {
-  // Convex-only (journal cutover): Prisma-shaped bundle (pipe tags + Dates).
+  // Prisma-shaped bundle (pipe tags + Dates).
   const res = await shadowBlogDetail(createServerConvexClient()!, slug);
   if ("error" in res) return null;
   const p = res.post;
@@ -64,14 +65,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       publishedTime: post.publishedAt?.toISOString(),
       authors: [post.author],
       images: [
-        { url: `/api/og?post=${encodeURIComponent(post.slug)}`, width: 1200, height: 630 },
+        { url: `/og/posts/${encodeURIComponent(post.slug)}.png`, width: 1200, height: 630 },
       ],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`/api/og?post=${encodeURIComponent(post.slug)}`],
+      images: [`/og/posts/${encodeURIComponent(post.slug)}.png`],
     },
   };
 }
@@ -94,8 +95,7 @@ export default async function JournalArticlePage({ params }: Params) {
 
   const html = renderMarkdown(post.body);
   const tags = post.tags ? post.tags.split("|").filter(Boolean) : [];
-  const journalBarOn = await placementEnabled("journal_bar");
-  // Cover ships on the Convex post row (no raw-SQL merge needed).
+  // Cover ships on the post row (no raw-SQL merge needed).
   const coverUrl = post.coverUrl ?? null;
   const directoryConnections = extractDirectoryConnections(post.slug, post.body, post.category);
 
@@ -110,7 +110,7 @@ export default async function JournalArticlePage({ params }: Params) {
     dateModified: post.updatedAt.toISOString(),
     articleSection: post.category,
     keywords: post.keywords ?? tags.join(", "),
-    image: `${SITE_BASE}/api/og?post=${encodeURIComponent(post.slug)}`,
+    image: `${SITE_BASE}/og/posts/${encodeURIComponent(post.slug)}.png`,
     mainEntityOfPage: `${SITE_BASE}/journal/${encodeURIComponent(post.slug)}`,
   };
 
@@ -120,10 +120,7 @@ export default async function JournalArticlePage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
-      <PostViewPing slug={post.slug} />
-
-      <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6 md:max-w-3xl">
-        {/* breadcrumbs: visible nav + BreadcrumbList JSON-LD, above the H1 */}
+      <article className="mx-auto max-w-2xl px-4 py-14 sm:px-6 md:max-w-3xl">        {/* breadcrumbs: visible nav + BreadcrumbList JSON-LD, above the H1 */}
         <div className="mb-6">
           <Breadcrumbs
             trail={[
@@ -192,12 +189,6 @@ export default async function JournalArticlePage({ params }: Params) {
             </div>
           )}
         </header>
-
-        {/* Journal sponsorship: named at the top of the issue (one sponsor
-            per slot; house creative fills it when unsold). */}
-        {journalBarOn && (
-          <AdSlot placement="journal_bar" variant="bar" className="mt-10" />
-        )}
 
         {/* body */}
         <div

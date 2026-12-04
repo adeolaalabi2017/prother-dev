@@ -13,7 +13,7 @@ let inflight: Promise<Record<string, string>> | null = null;
 function load(): Promise<Record<string, string>> {
   if (cache) return Promise.resolve(cache);
   if (!inflight) {
-    inflight = fetch("/api/site")
+    inflight = fetch("/data/site.json")
       .then((r) => r.json() as Promise<{ settings?: Record<string, string> }>)
       .then((d) => {
         cache = d.settings ?? {};

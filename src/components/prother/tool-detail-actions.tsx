@@ -3,11 +3,8 @@
 import { useCallback, useState } from "react";
 import {
   ArrowUpRight,
-  Bookmark,
-  BookmarkCheck,
   Check,
   Download,
-  Flag,
   KeyRound,
   Scale,
   Share2,
@@ -15,22 +12,19 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { useExplorer } from "./explorer-store";
-import { useBookmark } from "./use-bookmarks";
-import { ReportDialog } from "./report-dialog";
-import { SaveCollectionPopover } from "./save-collection-popover";
 import { getToolInstallInfo } from "@/lib/tool-install";
 
 /**
- * Client island for the SSR tool page (Task 25): the interactive sliver of
- * /tools/[slug]:
+ * Client island for the static tool page: the interactive sliver of
+ * /tools/[slug]. Accounts-era actions (save/bookmark, collection popover,
+ * report) were retired with the runtime server; what remains is the
+ * outbound links, the compare tray, and native share.
+ *
  *  · VISIT   → the primary outbound link to the tool's website.
  *  · DOWNLOAD → direct download or installer for the tool.
- *  · SAVE    → the shared useBookmark store ("tool", slug) so the Saved
- *    overlay (?saved=mine) and the overlay's save button stay in sync.
  *  · COMPARE → the shared explorer-store compare tray (up to two tools).
  *  · SHARE   → navigator.share with clipboard fallback on the clean URL
  *    /tools/<slug>.
- *  · REPORT  → the shared ReportDialog with the overlay's exact props.
  */
 
 export function ToolDetailActions({
@@ -47,7 +41,6 @@ export function ToolDetailActions({
 }) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
-  const [reportOpen, setReportOpen] = useState(false);
 
   const addCompare = useExplorer((s) => s.addCompare);
   const removeCompare = useExplorer((s) => s.removeCompare);
@@ -60,18 +53,6 @@ export function ToolDetailActions({
     if (inCompare) removeCompare(slug);
     else if (!compareFull) addCompare(slug);
   }, [slug, inCompare, compareFull, addCompare, removeCompare]);
-
-  // Same store/wiring as the overlay (Task 23): targetType "tool",
-  // targetId = slug, label + href exactly as tool-full-page passes them.
-  const {
-    bookmarked,
-    pending: bookmarkPending,
-    toggle: toggleBookmark,
-  } = useBookmark("tool", slug);
-
-  const onBookmark = useCallback(() => {
-    void toggleBookmark({ label: name, href: `/tools/${slug}` });
-  }, [toggleBookmark, name, slug]);
 
   const onShare = useCallback(async () => {
     const url = `${window.location.origin}/tools/${slug}`;
@@ -138,27 +119,6 @@ export function ToolDetailActions({
 
       <button
         type="button"
-        aria-label={bookmarked ? `Remove ${name} from saved` : `Save ${name} for later`}
-        aria-pressed={bookmarked}
-        disabled={bookmarkPending}
-        onClick={onBookmark}
-        className={cn(
-          iconBtn,
-          "border-white/10 hover:border-ember/40",
-          bookmarked ? "text-ember" : "text-white/70 hover:text-ember"
-        )}
-      >
-        {bookmarked ? (
-          <BookmarkCheck className="size-4 fill-ember" aria-hidden />
-        ) : (
-          <Bookmark className="size-4" aria-hidden />
-        )}
-      </button>
-
-      <SaveCollectionPopover slug={slug} toolName={name} />
-
-      <button
-        type="button"
         aria-label={
           inCompare
             ? `Remove ${name} from comparison`
@@ -195,26 +155,6 @@ export function ToolDetailActions({
           <Share2 className="size-4" aria-hidden />
         )}
       </button>
-
-      <button
-        type="button"
-        aria-label={`Report ${name}`}
-        onClick={() => setReportOpen(true)}
-        className={cn(
-          iconBtn,
-          "border-white/10 text-white/60 hover:border-ember/40 hover:text-ember"
-        )}
-      >
-        <Flag className="size-4" aria-hidden />
-      </button>
-
-      <ReportDialog
-        open={reportOpen}
-        onOpenChange={setReportOpen}
-        targetType="tool"
-        targetId={slug}
-        targetLabel={name}
-      />
     </div>
   );
 }

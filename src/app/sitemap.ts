@@ -7,20 +7,24 @@ import { TOPICS } from "@/lib/topics";
 
 /**
  * Auto sitemap (PRD NFR: SEO - auto sitemaps). Metadata route, not a page.
- * Indexes: homepage, the dedicated routes (/tools, /forums, /journal, /about,
- * /submit), live tool deep-links (/tools/[slug] - Task 25),
+ * Indexes: homepage, the dedicated routes (/tools, /journal, /about),
+ * live tool deep-links (/tools/[slug] - Task 25),
  * category pages (/categories/[slug]), published journal posts (real
- * /journal/[slug] routes + legacy ?post=slug), and forum threads. Tools get
+ * /journal/[slug] routes + legacy ?post=slug). Tools get
  * honest lastmod dates from their listing date; posts from
- * publishedAt/updatedAt.
+ * publishedAt/updatedAt. (Forums and /submit were retired with the static
+ * export; thread URLs are excluded in that mode.)
  *
  * ORDER NOTE: the tool block follows the Convex index scan order, which
  * differs from the old SQLite rowid order - but the URL SET is identical
  * (verified during the cutover). Sitemap order is
  * non-contractual for crawlers, so this is whitelisted, not normalized.
  */
-export const dynamic = "force-dynamic";
-export const revalidate = 3600;
+// Sitemap data changes only on deploy (new tools land via the data pipeline),
+// so force-static serves both the Workers build (edge-cached immutable until
+// the next deploy) and the static export. force-dynamic/revalidate are also
+// unsupported with output: "export".
+export const dynamic = "force-static";
 
 /**
  * Slugs that are seeded fixtures or QA placeholders rather than real
@@ -53,11 +57,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       updatedAt: new Date(p.updatedAt),
       publishedAt: p.publishedAt,
     })),
-    threads: data.threads.map((t) => ({
-      slug: t.slug,
-      createdAt: new Date(t.createdAt),
-      updatedAt: new Date(t.updatedAt),
-    })),
+    // Forum threads are dynamic app features; the static export has no
+    // /forums pages, so the baked sitemap must not link them.
+    threads:
+      process.env.STATIC_DATA === "1"
+        ? []
+        : data.threads.map((t) => ({
+            slug: t.slug,
+            createdAt: new Date(t.createdAt),
+            updatedAt: new Date(t.updatedAt),
+          })),
   });
 }
 
@@ -121,11 +130,6 @@ function buildSitemap(
       changeFrequency: "weekly" as const,
       priority: 0.8,
     })),
-    {
-      url: `${base}/forums`,
-      changeFrequency: "daily",
-      priority: 0.7,
-    },
     {
       url: `${base}/journal`,
       changeFrequency: "weekly",

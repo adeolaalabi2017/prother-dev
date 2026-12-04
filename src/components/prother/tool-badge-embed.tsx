@@ -14,12 +14,8 @@ export function ToolBadgeEmbed({ slug, name }: ToolBadgeEmbedProps) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
   const [format, setFormat] = useState<"markdown" | "html">("markdown");
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
 
-  const badgeUrl =
-    theme === "light"
-      ? `https://prother.dev/api/badge/${slug}?theme=light`
-      : `https://prother.dev/api/badge/${slug}`;
+  const badgeUrl = `https://prother.dev/badges/${slug}.svg`;
 
   const toolUrl = `https://prother.dev/tools/${slug}`;
 
@@ -61,34 +57,6 @@ export function ToolBadgeEmbed({ slug, name }: ToolBadgeEmbedProps) {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Theme switcher */}
-            <div className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-xs font-mono">
-              <button
-                type="button"
-                onClick={() => setTheme("dark")}
-                className={cn(
-                  "rounded-md px-2 py-1 transition-colors",
-                  theme === "dark"
-                    ? "bg-white/15 text-white font-medium"
-                    : "text-white/50 hover:text-white/80",
-                )}
-              >
-                Dark
-              </button>
-              <button
-                type="button"
-                onClick={() => setTheme("light")}
-                className={cn(
-                  "rounded-md px-2 py-1 transition-colors",
-                  theme === "light"
-                    ? "bg-white/15 text-white font-medium"
-                    : "text-white/50 hover:text-white/80",
-                )}
-              >
-                Light
-              </button>
-            </div>
-
             {/* Format switcher */}
             <div className="inline-flex rounded-lg border border-white/10 bg-white/[0.03] p-0.5 text-xs font-mono">
               <button
@@ -126,7 +94,7 @@ export function ToolBadgeEmbed({ slug, name }: ToolBadgeEmbedProps) {
               Preview:
             </span>
             <img
-              src={`/api/badge/${slug}${theme === "light" ? "?theme=light" : ""}`}
+              src={`/badges/${slug}.svg`}
               alt={`${name} badge`}
               height={34}
               className="h-[34px] w-auto max-w-full"

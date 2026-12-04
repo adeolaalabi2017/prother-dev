@@ -27,6 +27,15 @@ function parseArr(raw: string | null | undefined): string[] {
   }
 }
 
+
+/** Sanitize a setting for the current runtime: editor uploads served from
+ *  the retired media route have no static counterpart, and empty values
+ *  make consumers fall back to the committed brand assets. */
+function settingValue(key: string, value: string): string {
+  if (process.env.STATIC_DATA === "1" && value.startsWith("/api/")) return "";
+  return value;
+}
+
 /** Settings only, for per-render callers that show no stats (one row per key). */
 export async function d1SiteSettings(): Promise<Record<string, string> | null> {
   const db = await getD1();
@@ -34,7 +43,7 @@ export async function d1SiteSettings(): Promise<Record<string, string> | null> {
   const rows = await db.select().from(siteSettings);
   // Empty local preview D1 (workerd) must fall back to Convex; real D1 has rows.
   if (rows.length === 0) return null;
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return Object.fromEntries(rows.map((r) => [r.key, settingValue(r.key, r.value)]));
 }
 
 export async function d1SiteGet(): Promise<{
@@ -60,7 +69,7 @@ export async function d1SiteGet(): Promise<{
   ]);
   if (!counts) return null;
   return {
-    settings: Object.fromEntries(settingsRows.map((r) => [r.key, r.value])),
+    settings: Object.fromEntries(settingsRows.map((r) => [r.key, settingValue(r.key, r.value)])),
     stats: {
       tools: counts.tools,
       categories: counts.categories,

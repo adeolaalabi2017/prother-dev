@@ -1,16 +1,11 @@
 "use client";
 
-import { ConvexClientProvider } from "./convex-provider";
 import { HeroSearch } from "./hero-search";
 
 /**
- * The search island needs Convex realtime context, but the provider must not
- * wrap the server-rendered hero or the root layout.
+ * The search island used to need Convex realtime context; the static export
+ * serves results from the baked catalog, so the provider wrapper is gone.
  */
 export function HeroSearchWithProvider() {
-  return (
-    <ConvexClientProvider>
-      <HeroSearch />
-    </ConvexClientProvider>
-  );
+  return <HeroSearch />;
 }

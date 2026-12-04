@@ -23,18 +23,19 @@ import { useExplorer } from "./explorer-store";
 import { ToolLogo } from "./tool-logo";
 import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
 import { TOPICS } from "@/lib/topics";
-import type { SearchToolHit } from "@/app/api/search/route";
-import { useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api.js";
+import type { SearchToolHit } from "@/lib/directory-types";
+import {
+  loadIndex,
+  searchResponse,
+  trendingSlugs,
+  type IndexData,
+} from "@/lib/client-index";
 
 /**
- * Phase 4 step 2: realtime palette. With a Convex URL baked in, trending
- * and results subscribe via useQuery; otherwise the /api fetch fallback
- * serves (same shapes: the shadow harness pins them equal).
+ * Static-export palette: trending rows and typed results come from the
+ * baked catalog (public/data/index.json, one lazy fetch) scored client-side
+ * with the same relevance functions the server pre-render uses.
  */
-const CONVEX_LIVE =
-  typeof process.env.NEXT_PUBLIC_CONVEX_URL === "string" &&
-  process.env.NEXT_PUBLIC_CONVEX_URL.length > 0;
 
 // ── Types ────────────────────────────────────────────────────────────────
 
@@ -44,8 +45,7 @@ type TrendingRow = {
   tagline: string;
   emoji: string;
   gradient: string;
-  score: number;
-  signals: { comments: number; reviews: number; saves: number };
+  logoUrl: string | null;
   category: { slug: string; name: string; emoji: string };
 };
 
@@ -60,74 +60,24 @@ function CommandPalette() {
   const router = useRouter();
   const searchOpen = useExplorer((s) => s.searchOpen);
   const setSearch = useExplorer((s) => s.setSearch);
-  const openTool = useExplorer((s) => s.openTool);
 
-  // Trending rows load once per open; typed queries hit /api/search (≥2 chars).
-  const [trending, setTrending] = useState<TrendingRow[]>([]);
-  const [results, setResults] = useState<{ q: string; tools: SearchToolHit[] } | null>(null);
   const [query, setQuery] = useState("");
-  const [debouncedQ, setDebouncedQ] = useState("");
-
-  // Realtime subscriptions (no-op "skip" without a Convex URL).
-  const liveTrending = useQuery(
-    api.trending.list,
-    CONVEX_LIVE && searchOpen ? { window: "week", limit: 6 } : "skip",
-  );
-  const liveSearch = useQuery(
-    api.search.search,
-    CONVEX_LIVE && debouncedQ.trim().length >= 2 ? { q: debouncedQ.trim() } : "skip",
-  );
+  // The baked catalog loads once per open; scoring 250 rows per keystroke
+  // is well under a frame budget, so no debounce is needed.
+  const [index, setIndex] = useState<IndexData | null>(null);
 
   useEffect(() => {
-    if (!searchOpen) return;
-    if (CONVEX_LIVE) return; // subscription above owns trending
-    // Trending rows load once per open (async setState in the fetch callback).
-    // Input/results reset happens in the dialog's onOpenChange close handler:
-    // synchronous setState inside an effect body is a cascading-render hazard.
+    if (!searchOpen || index) return;
     let alive = true;
-    fetch("/api/trending?window=week&limit=6")
-      .then((r) => r.json() as Promise<{ rows?: TrendingRow[] }>)
+    loadIndex()
       .then((d) => {
-        if (alive) setTrending(d.rows ?? []);
+        if (alive) setIndex(d);
       })
-      .catch(() => {
-        if (alive) setTrending([]);
-      });
+      .catch(() => {});
     return () => {
       alive = false;
     };
-  }, [searchOpen]);
-
-  // ── Debounced live search (180ms, ≥2 chars) ───────────────────────────
-  // Results carry the query they answered, so stale rows self-invalidate via
-  // the `results.q === q` derivation below: no synchronous clearing needed.
-  // When live, the debounce feeds the subscription; otherwise the fetch.
-  useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
-      // Deferred (not synchronous) so the effect never triggers a cascading
-      // render pass: behavior unchanged, it still clears on the next tick.
-      const t = window.setTimeout(() => setDebouncedQ(""), 0);
-      return () => window.clearTimeout(t);
-    }
-    if (CONVEX_LIVE) {
-      const t = window.setTimeout(() => setDebouncedQ(q), 180);
-      return () => window.clearTimeout(t);
-    }
-    const ctrl = new AbortController();
-    const t = window.setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
-        .then((r) => r.json() as Promise<{ tools?: SearchToolHit[] }>)
-        .then((d) => setResults({ q, tools: d.tools ?? [] }))
-        .catch(() => {
-          if (!ctrl.signal.aborted) setResults({ q, tools: [] });
-        });
-    }, 180);
-    return () => {
-      ctrl.abort();
-      window.clearTimeout(t);
-    };
-  }, [query]);
+  }, [searchOpen, index]);
 
   const pickTool = useCallback(
     (slug: string) => {
@@ -148,16 +98,25 @@ function CommandPalette() {
   );
 
   const q = query.trim();
-  // Live subscription wins when its answer matches the current input;
-  // the fetch fallback covers the no-Convex build.
-  const liveTools =
-    liveSearch && liveSearch.q === q ? liveSearch.tools : null;
-  const shownResults = CONVEX_LIVE
-    ? (liveTools ?? (results && results.q === q ? results.tools : null))
-    : results && results.q === q
-      ? results.tools
-      : null;
-  const trendingRows = CONVEX_LIVE ? (liveTrending?.rows ?? []) : trending;
+  const shownResults: SearchToolHit[] | null =
+    index && q.length >= 2 ? searchResponse(index, q).tools : null;
+  const trendingRows: TrendingRow[] = index
+    ? trendingSlugs(index, "week", 6)
+        .map((t) => {
+          const tool = index.tools.find((x) => x.slug === t.slug);
+          if (!tool) return null;
+          return {
+            slug: tool.slug,
+            name: tool.name,
+            tagline: tool.tagline,
+            emoji: tool.emoji,
+            gradient: tool.gradient,
+            logoUrl: tool.logoUrl,
+            category: tool.category,
+          };
+        })
+        .filter((r): r is TrendingRow => r !== null)
+    : [];
 
   return (
     <CommandDialog
@@ -167,8 +126,6 @@ function CommandPalette() {
         // Closing the palette starts a fresh session next time it opens.
         if (!o) {
           setQuery("");
-          setDebouncedQ("");
-          setResults(null);
         }
       }}
       className="border-white/10 bg-coal text-white [&_[cmdk-group-heading]]:text-white/60 [&_[cmdk-input]]:text-white [&_[cmdk-input]::placeholder]:text-white/55 [&_[cmdk-item]]:text-white/80 [&_[cmdk-item][data-selected=true]]:bg-ember/15 [&_[cmdk-item][data-selected=true]]:text-ember [&_[cmdk-separator]]:bg-white/10"
@@ -194,7 +151,7 @@ function CommandPalette() {
                 <ToolLogo
                   slug={r.slug}
                   name={r.name}
-                  logoUrl={(r as any).logoUrl}
+                  logoUrl={r.logoUrl}
                   emoji={r.emoji}
                   gradient={r.gradient}
                   size="xs"
@@ -222,7 +179,7 @@ function CommandPalette() {
                   <ToolLogo
                     slug={r.slug}
                     name={r.name}
-                    logoUrl={(r as any).logoUrl}
+                    logoUrl={r.logoUrl}
                     emoji={r.emoji}
                     gradient={r.gradient}
                     size="xs"

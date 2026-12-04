@@ -6,9 +6,8 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import GatewayFlow from "@/components/ui/gateway-flow";
 
-// Client-only: hero-search subscribes via convex/react, whose module
-// evaluation pulls the `ws` Node client and throws on Workers (see
-// convex-provider.tsx). The search box hydrates after mount; SSR keeps
+// Client-only: hero-search needs browser APIs (recents store, dropdown
+// focus and window sizing). The search box hydrates after mount; SSR keeps
 // the static hero copy.
 const HeroSearch = dynamic(
   () => import("./hero-search-with-provider").then((m) => ({ default: m.HeroSearchWithProvider })),
@@ -55,7 +54,7 @@ export function formatAnnouncement(
 }
 
 export function Hero({ initialStats, initialSettings }: HeroProps = {}) {
-  // Admin-manageable site copy (/api/site ← Site settings KV). Falls back to
+  // Admin-manageable site copy (/data/site.json ← Site settings KV). Falls back to
   // the locked defaults when the store is empty: the hero never breaks.
   const [copy, setCopy] = useState(() => ({
     announcement:
@@ -72,7 +71,7 @@ export function Hero({ initialStats, initialSettings }: HeroProps = {}) {
 
   useEffect(() => {
     let alive = true;
-    fetch("/api/site")
+    fetch("/data/site.json")
       .then(
         (r) =>
           r.json() as Promise<{

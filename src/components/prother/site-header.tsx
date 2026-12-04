@@ -7,15 +7,12 @@ import {
   Hexagon,
   Menu,
   Search,
-  Settings2,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useExplorer } from "./explorer-store";
 import { useSiteSettings } from "./use-site-settings";
-import { AuthMenu } from "./auth-menu";
 import { ThemeToggle, ThemeToggleRow } from "./theme-toggle";
-import { usePrivileged } from "./use-privileged";
 
 /**
  * Nav points at dedicated routes; "Categories" is the one homepage anchor
@@ -47,8 +44,6 @@ export function SiteHeader() {
   // theme-safe; absent/empty falls back to the glyph.
   const settings = useSiteSettings();
   const brandingLogoUrl = settings["branding.logoUrl"] ?? "";
-  // Owner-only admin gear: guests render no trace of /admin in the header.
-  const privileged = usePrivileged();
 
   const [logoError, setLogoError] = useState(false);
 
@@ -150,21 +145,9 @@ export function SiteHeader() {
           >
             <Search className="size-4" aria-hidden />
           </button>
-          <AuthMenu />
           {/* Below sm the toggle lives in the mobile menu (ThemeToggleRow) so
               the header row fits a 375px screen without wrapping. */}
           <ThemeToggle className="hidden sm:inline-flex" />
-          {privileged && (
-            <Link
-              href="/admin"
-              prefetch={false}
-              aria-label="Admin console"
-              title="Admin console (⌘⇧A)"
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/50 transition-colors hover:border-ember/40 hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
-            >
-              <Settings2 className="size-4" aria-hidden />
-            </Link>
-          )}
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
@@ -203,17 +186,6 @@ export function SiteHeader() {
               {l.label}
             </Link>
           ))}
-          {privileged && (
-            <Link
-              href="/admin"
-              prefetch={false}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/5 hover:text-white"
-            >
-              <Settings2 className="size-4 text-ember" aria-hidden />
-              Admin console
-            </Link>
-          )}
           <button
             type="button"
             onClick={() => {

@@ -8,6 +8,9 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { getD1 } from "./client";
 import { kvCached } from "./kv-cache";
 import { categories, forumThreads, posts, tools } from "./schema";
+// Token matcher: shared with the client-side search (lib/search-score) so
+// the client index ranks identically to the server pre-render.
+import { matchTokens, relevanceScore, tokenize } from "@/lib/search-score";
 
 export function parseArr(raw: string | null | undefined): string[] {
   if (!raw) return [];
@@ -27,66 +30,8 @@ function docId(d: { id: string; legacyId: string | null }): string {
   return d.legacyId ?? d.id;
 }
 
-// ── Token matcher (convex/shared.ts verbatim semantics) ──
-function tokenize(q: string): string[] {
-  return Array.from(
-    new Set(
-      q
-        .toLowerCase()
-        .split(/[^a-z0-9+#.]+/)
-        .filter((t) => t.length > 0),
-    ),
-  );
-}
-
-function stem(token: string): string {
-  if (token.length < 5) return token;
-  const stripped = token.replace(/(ing|ed|es|s)$/, "");
-  return stripped.length >= 3 ? stripped : token;
-}
-
-function hitsField(token: string, field: string | null | undefined): boolean {
-  if (!field) return false;
-  const f = field.toLowerCase();
-  if (f.includes(token)) return true;
-  const s = stem(token);
-  return s !== token && f.includes(s);
-}
-
-function matchTokens(fields: (string | null | undefined)[], tokens: string[]): boolean {
-  if (tokens.length === 0) return false;
-  return tokens.every((tok) => fields.some((f) => hitsField(tok, f)));
-}
-
-function scoreVariant(v: string, name: string, tagline: string, tags: string, description: string): number {
-  if (name.startsWith(v)) return 100;
-  if (name.includes(v)) return 80;
-  if (tagline.includes(v)) return 55;
-  if (tags.includes(v)) return 40;
-  if (description.includes(v)) return 25;
-  return 0;
-}
-
-function relevanceScore(
-  tokens: string[],
-  fields: { name: string; tagline: string; tags: string; description: string | null },
-): number {
-  const n = fields.name.toLowerCase();
-  const tg = fields.tagline.toLowerCase();
-  const tgs = fields.tags.toLowerCase();
-  const d = (fields.description ?? "").toLowerCase();
-  let sum = 0;
-  for (const tok of tokens) {
-    const s = stem(tok);
-    const score = Math.max(
-      scoreVariant(tok, n, tg, tgs, d),
-      s !== tok ? scoreVariant(s, n, tg, tgs, d) : 0,
-    );
-    sum += score > 0 ? score : 10;
-  }
-  return sum;
-}
-
+// ── Token matcher: shared with the client search (lib/search-score) so the
+// client-side index ranks identically to the server pre-render. ──
 function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }

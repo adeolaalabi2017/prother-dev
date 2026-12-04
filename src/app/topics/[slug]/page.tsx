@@ -8,17 +8,15 @@ import { Breadcrumbs } from "@/lib/breadcrumbs";
 import { ToolLogo } from "@/components/prother/tool-logo";
 import { createServerConvexClient } from "@/lib/convex";
 import { shadowToolsDirectory } from "@/lib/data";
-import type { DirectoryRow } from "@/app/api/tools/route";
+import type { DirectoryRow } from "@/lib/directory-types";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 
-// ISR: rendered on first request, stored in the R2 incremental cache
-// (open-next.config.ts), regenerated in the background after 1h.
-// Shared across data centres, so most hits never boot the Next server.
-export const revalidate = 3600;
+// Static export: topic hubs are constant content (TOPICS) over the baked
+// catalog, so they pre-render once per deploy.
+export const dynamic = "force-static";
 
-// No build-time prerender: pages render on demand, then cache.
 export async function generateStaticParams() {
-  return [];
+  return TOPICS.map((t) => ({ slug: t.slug }));
 }
 
 type Params = { params: Promise<{ slug: string }> };
@@ -44,19 +42,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description: topic.metaDescription,
       siteName: "Prother",
       type: "website",
-      images: [
-        {
-          url: `/api/og?category=${encodeURIComponent(topic.slug)}`,
-          width: 1200,
-          height: 630,
-        },
-      ],
+      images: [{ url: "/og/site.png", width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title: `${topic.h1} | Prother`,
       description: topic.metaDescription,
-      images: [`/api/og?category=${encodeURIComponent(topic.slug)}`],
+      images: ["/og/site.png"],
     },
   };
 }

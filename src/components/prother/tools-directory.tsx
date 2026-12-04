@@ -1,33 +1,25 @@
 "use client";
 
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Compass, Search, SearchX, Star, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "./categories";
-import type { DirectoryRow } from "@/app/api/tools/route";
+import type { DirectoryRow } from "@/lib/directory-types";
+import { directoryRows, loadIndex, type IndexData } from "@/lib/client-index";
 import { ToolLogo } from "./tool-logo";
 import { ToolDecisionCard } from "./tool-card";
 
 /**
- * /tools — the discovery directory. Search + category chips + sort,
- * all client-side against GET /api/tools. Cards are real links to the
- * server-rendered /tools/[slug] pages (Task 25) — the overlay stays a
- * homepage-explorer-only enhancement.
+ * /tools — the discovery directory. Search + category chips + sort, all
+ * client-side over the baked catalog (public/data/index.json, built by
+ * scripts/build-static-data.ts). Cards are real links to the pre-rendered
+ * /tools/[slug] pages.
  *
  * The page can bootstrap this component with the first page of live tools
  * (`initialRows`/`initialTotal`, rendered by /tools) so the HTML carries real
- * content before any client fetch; on top of the SERP (`?q=`) it renders with
- * `hideHeader` (the SERP header owns the page's H1) and `initialQuery` so the
- * toolbar mirrors the searched query.
+ * content before the catalog loads; the toolbar mirrors ?q= and every active
+ * filter into the URL so scoped views stay shareable.
  */
 
 const SORTS = ["featured", "top-rated", "newest", "trending"] as const;
@@ -45,27 +37,23 @@ function toSort(raw: string | undefined): Sort {
 const PAGE_LIMIT = 48;
 
 export type ToolsDirectoryProps = {
-  /** SSR'd first page (directory default ordering) — skips the boot fetch. */
+  /** SSR'd first page (directory default ordering) — shown until the catalog loads. */
   initialRows?: DirectoryRow[];
   initialTotal?: number;
-  /** Hide the big hero/head block (used on the ?q= SERP). */
+  /** Hide the big hero/head block (used when the page owns the H1). */
   hideHeader?: boolean;
   /** Query the page already rendered results for (mirrored into the input). */
   initialQuery?: string;
   /**
    * Server-rendered filters the page is already scoped to. The homepage intent
-   * cards link here as /tools?tag=…, so without these the SSR pass would render
-   * the unfiltered directory and then the client would silently drop the tag on
-   * its first fetch — the visitor would land on "all 107 tools" instead of the
-   * 15 they asked for.
+   * cards link here as /tools?tag=…, so without these the first client pass
+   * would render the unfiltered directory and the visitor would land on
+   * "all 250 tools" instead of the scope they asked for.
    */
   initialCategory?: string;
   initialTag?: string;
   initialPricing?: string;
   initialSort?: string;
-  /** Server-gated ad island (Task 27) — rendered as a full-width cell after
-   *  the first row of tool cards. undefined when ad serving is off. */
-  sponsorSlot?: ReactNode;
 };
 
 function pricingLabel(row: DirectoryRow): string {
@@ -108,7 +96,6 @@ export function ToolsDirectory({
   initialTag,
   initialPricing,
   initialSort,
-  sponsorSlot,
 }: ToolsDirectoryProps) {
   // Hydration-safe: the server rendered the same value via the initialQuery
   // prop when a query is in the URL; the window fallback covers mounts
@@ -130,68 +117,61 @@ export function ToolsDirectory({
   const [pricing, setPricing] = useState<string>(initialPricing ?? "");
   const [category, setCategory] = useState<string>(initialCategory ?? "all");
   const [sort, setSort] = useState<Sort>(() => toSort(initialSort));
-  const [rows, setRows] = useState<DirectoryRow[] | null>(initialRows ?? null);
-  const [total, setTotal] = useState(initialTotal ?? 0);
+  const [index, setIndex] = useState<IndexData | null>(null);
   const [failed, setFailed] = useState(false);
-  const [loadingMore, setLoadingMore] = useState(false);
+  // Progressive reveal: how many of the matching rows are on screen.
+  const [visible, setVisible] = useState(PAGE_LIMIT);
 
-  // Boot guard: while the visitor hasn't touched a filter, the SSR'd rows
-  // stand — no redundant mount fetch. Handlers flip this before the effect runs.
-  const interactedRef = useRef(false);
-
-  // Filter generation: bumped on every filter change so an in-flight
-  // "load more" for the previous filter set can never append its rows to
-  // the new result list.
-  const filterGenRef = useRef(0);
-  const loadMoreCtrlRef = useRef<AbortController | null>(null);
-
-  // Debounced directory fetch (250ms) — results land in async continuations.
-  // The query is mirrored into the URL (replaceState) alongside the fetch so
-  // /tools?q=… stays shareable without a navigation.
+  // The baked catalog is the whole data source: one lazy fetch per session.
   useEffect(() => {
-    filterGenRef.current += 1;
-    loadMoreCtrlRef.current?.abort();
-    if (!interactedRef.current && initialRows) return;
-    const q = query.trim();
-    const ctrl = new AbortController();
-    const t = window.setTimeout(() => {
-      // Mirror every active filter into the URL so the scoped view stays
-      // shareable. Previously only ?q= was written, which meant a
-      // /tools?tag=… link lost its tag the moment the visitor touched a chip.
-      const url = new URLSearchParams();
-      if (q) url.set("q", q);
-      if (category !== "all") url.set("category", category);
-      if (tag) url.set("tag", tag);
-      if (pricing) url.set("pricing", pricing);
-      if (sort !== "featured") url.set("sort", sort);
-      const qs = url.toString();
-      window.history.replaceState(null, "", qs ? `/tools?${qs}` : "/tools");
-      const sp = new URLSearchParams({ sort, pageSize: String(PAGE_LIMIT) });
-      if (q) sp.set("q", q);
-      if (category !== "all") sp.set("category", category);
-      if (tag) sp.set("tag", tag);
-      if (pricing) sp.set("pricing", pricing);
-      fetch(`/api/tools?${sp.toString()}`, { signal: ctrl.signal })
-        .then((r) => {
-          if (!r.ok) throw new Error(`directory failed: ${r.status}`);
-          return r.json() as Promise<{ rows: DirectoryRow[]; total: number }>;
-        })
-        .then((d) => {
-          setRows(d.rows);
-          setTotal(d.total);
-          setFailed(false);
-        })
-        .catch(() => {
-          if (ctrl.signal.aborted) return; // a newer keystroke took over
-          setFailed(true);
-          setRows([]);
-        });
-    }, 250);
+    let alive = true;
+    loadIndex()
+      .then((d) => {
+        if (alive) setIndex(d);
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      });
     return () => {
-      ctrl.abort();
-      window.clearTimeout(t);
+      alive = false;
     };
-  }, [query, category, tag, pricing, sort, initialRows]);
+  }, []);
+
+  // Every filter change resets the reveal window and mirrors the full scope
+  // into the URL so /tools?category=…&tag=…&sort=… stays shareable.
+  useEffect(() => {
+    setVisible(PAGE_LIMIT);
+    const q = query.trim();
+    const url = new URLSearchParams();
+    if (q) url.set("q", q);
+    if (category !== "all") url.set("category", category);
+    if (tag) url.set("tag", tag);
+    if (pricing) url.set("pricing", pricing);
+    if (sort !== "featured") url.set("sort", sort);
+    const qs = url.toString();
+    window.history.replaceState(null, "", qs ? `/tools?${qs}` : "/tools");
+  }, [query, category, tag, pricing, sort]);
+
+  // The whole filtered+sorted result set, recomputed synchronously (250 rows
+  // score in well under a frame; no debounce, no abort bookkeeping).
+  const result = useMemo(() => {
+    if (!index) return null;
+    return directoryRows(index.tools, {
+      categorySlug: category === "all" ? null : category,
+      q: query.trim() || null,
+      pricing: pricing || null,
+      tag: tag || null,
+      sort,
+      page: 1,
+      pageSize: 48,
+    });
+  }, [index, query, category, tag, pricing, sort]);
+
+  const rows: DirectoryRow[] | null =
+    result !== null
+      ? result.rows.slice(0, visible)
+      : (initialRows ?? null);
+  const total = result?.total ?? initialTotal ?? 0;
 
   const activeCat = useMemo(
     () => CATEGORIES.find((c) => c.slug === category) ?? null,
@@ -203,7 +183,6 @@ export function ToolsDirectory({
   const count = rows?.length ?? 0;
 
   const clearFilters = useCallback(() => {
-    interactedRef.current = true;
     setQuery("");
     setCategory("all");
     setTag("");
@@ -211,52 +190,12 @@ export function ToolsDirectory({
   }, []);
 
   const openCategoryInDirectory = useCallback((slug: string) => {
-    interactedRef.current = true;
     setCategory(slug);
   }, []);
 
-  const loadMore = useCallback(async () => {
-    if (!rows || loadingMore || rows.length >= total) return;
-    setLoadingMore(true);
-    const nextPage = Math.floor(rows.length / PAGE_LIMIT) + 1;
-    const q = query.trim();
-    const sp = new URLSearchParams({
-      sort,
-      pageSize: String(PAGE_LIMIT),
-      page: String(nextPage),
-    });
-    if (q) sp.set("q", q);
-    if (category !== "all") sp.set("category", category);
-    if (tag) sp.set("tag", tag);
-    if (pricing) sp.set("pricing", pricing);
-
-    const gen = filterGenRef.current;
-    const ctrl = new AbortController();
-    loadMoreCtrlRef.current = ctrl;
-    try {
-      const res = await fetch(`/api/tools?${sp.toString()}`, {
-        signal: ctrl.signal,
-      });
-      if (res.ok) {
-        const d = (await res.json()) as { rows: DirectoryRow[]; total: number };
-        // Filters changed while this page was in flight: drop it.
-        if (gen !== filterGenRef.current) return;
-        // Dedupe by slug: rows are keyed by slug, and a duplicate key makes
-        // React leave orphaned cards in the DOM on the next replace.
-        setRows((prev) => {
-          if (!prev) return d.rows;
-          const seen = new Set(prev.map((r) => r.slug));
-          return [...prev, ...d.rows.filter((r) => !seen.has(r.slug))];
-        });
-        setTotal(d.total);
-      }
-    } catch {
-      // Keep existing rows (aborts land here too)
-    } finally {
-      if (loadMoreCtrlRef.current === ctrl) loadMoreCtrlRef.current = null;
-      setLoadingMore(false);
-    }
-  }, [rows, loadingMore, total, query, sort, category, tag, pricing]);
+  const loadMore = useCallback(() => {
+    setVisible((v) => v + PAGE_LIMIT);
+  }, []);
 
   return (
     <section className="bg-ink">
@@ -294,7 +233,6 @@ export function ToolsDirectory({
                 <button
                   type="button"
                   onClick={() => {
-                    interactedRef.current = true;
                     setTag("");
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full border border-ember/40 bg-ember/10 px-3 py-1 font-mono text-[11px] font-medium text-ember transition-colors hover:bg-ember/20"
@@ -308,7 +246,6 @@ export function ToolsDirectory({
                 <button
                   type="button"
                   onClick={() => {
-                    interactedRef.current = true;
                     setPricing("");
                   }}
                   className="inline-flex items-center gap-1.5 rounded-full border border-ember/40 bg-ember/10 px-3 py-1 font-mono text-[11px] font-medium text-ember capitalize transition-colors hover:bg-ember/20"
@@ -338,7 +275,6 @@ export function ToolsDirectory({
                 aria-label="Search tools by name"
                 value={query}
                 onChange={(e) => {
-                  interactedRef.current = true;
                   setQuery(e.target.value);
                 }}
                 placeholder="Search tools…"
@@ -350,7 +286,6 @@ export function ToolsDirectory({
                 <button
                   type="button"
                   onClick={() => {
-                    interactedRef.current = true;
                     setQuery("");
                   }}
                   aria-label="Clear search"
@@ -379,7 +314,6 @@ export function ToolsDirectory({
                   key={s.key}
                   type="button"
                   onClick={() => {
-                    interactedRef.current = true;
                     setSort(s.key);
                   }}
                   aria-pressed={sort === s.key}
@@ -466,7 +400,7 @@ export function ToolsDirectory({
         {!loading && failed && (
           <div className="rounded-lg border border-white/10 bg-white/[0.02] p-10 text-center">
             <p className="font-mono text-sm text-white/60">
-              Couldn&apos;t load the directory. Please refresh the page.
+              Couldn&apos;t load the catalog. Please refresh the page.
             </p>
           </div>
         )}
@@ -515,13 +449,6 @@ export function ToolsDirectory({
                   curated={row.curated}
                   listedAt={row.listedAt}
                 />
-                {/* Directory banner — one full-width sponsored cell after the
-                    first row (server-gated; house creative when unsold). */}
-                {sponsorSlot && i === 2 && (
-                  <div className="sm:col-span-2 lg:col-span-3">
-                    {sponsorSlot}
-                  </div>
-                )}
               </Fragment>
             ))}
           </div>
@@ -533,12 +460,9 @@ export function ToolsDirectory({
             <button
               type="button"
               onClick={loadMore}
-              disabled={loadingMore}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-6 py-3 font-mono text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:border-ember/40 hover:bg-white/10 hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-6 py-3 font-mono text-xs font-semibold tracking-wider text-white uppercase transition-colors hover:border-ember/40 hover:bg-white/10 hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60"
             >
-              {loadingMore
-                ? "Loading tools…"
-                : `Load more (${total - rows.length} remaining)`}
+              Load more ({total - rows.length} remaining)
             </button>
           </div>
         )}

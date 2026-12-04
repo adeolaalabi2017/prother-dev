@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Scale, X } from "lucide-react";
@@ -21,50 +20,10 @@ export function CompareTray() {
   const slugs = useExplorer((s) => s.compare);
   const removeCompare = useExplorer((s) => s.removeCompare);
   const reducedMotion = useReducedMotion();
-  const [names, setNames] = useState<Record<string, string>>({});
 
-  // Resolve slug -> display name by fetching only the slugs not resolved yet
-  // (graceful: the tray falls back to the raw slug if the individual endpoint
-  // is unreachable). Keyed on the joined slug string, not the array, so a
-  // syncFromUrl that rebuilds the same list doesn't refetch. `requestedRef`
-  // tracks slugs already fetched or in flight (a failed fetch is dropped from
-  // it so a later change retries). Results always merge, even if the list
-  // changed meanwhile: the merge is idempotent, and dropping them would just
-  // refetch the same names.
-  const requestedRef = useRef<Set<string>>(new Set());
-  const slugsKey = slugs.join(",");
-  useEffect(() => {
-    if (!visible || !slugsKey) return;
-    const requested = requestedRef.current;
-    const missing = slugsKey.split(",").filter((s) => !requested.has(s));
-    if (missing.length === 0) return;
-    for (const s of missing) requested.add(s);
-
-    Promise.allSettled(
-      missing.map((slug) =>
-        fetch(`/api/tools/${encodeURIComponent(slug)}`).then(async (res) => {
-          if (!res.ok) return null;
-          const data = (await res.json()) as { slug: string; name: string };
-          return { slug: data.slug ?? slug, name: data.name };
-        })
-      )
-    ).then((results) => {
-      results.forEach((r, i) => {
-        if (r.status !== "fulfilled" || !r.value?.name) requested.delete(missing[i]);
-      });
-      setNames((prev) => {
-        const next = { ...prev };
-        for (const r of results) {
-          if (r.status === "fulfilled" && r.value?.name) {
-            next[r.value.slug] = r.value.name;
-          }
-        }
-        return next;
-      });
-    });
-  }, [visible, slugsKey]);
-
-  const nameOf = (slug: string) => names[slug] ?? slug;
+  // Static export: the per-slug name endpoint is gone, so chips show the
+  // slug (always human-readable) instead of the display name.
+  const nameOf = (slug: string) => slug;
 
   return (
     <AnimatePresence>

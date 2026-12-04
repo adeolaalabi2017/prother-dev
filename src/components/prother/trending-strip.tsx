@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ToolLogo } from "./tool-logo";
+import { loadIndex } from "@/lib/client-index";
 import { cn } from "@/lib/utils";
 
 /**
- * TrendingStrip — discovery-era UI surface. Engagement-ranked tools from
- * /api/trending (lib/trending.ts scoring: comments/reviews/saves + editorial
- * bonus — no votes), rendered as a ranked grid with a week/month window
- * toggle. Fails soft: renders null.
+ * TrendingStrip — discovery-era UI surface. Ranked by build-time page views
+ * over /tools/<slug> paths (page_view_daily snapshot, 7d/30d windows;
+ * scripts/build-static-data.ts), rendered as a ranked grid with a week/month
+ * window toggle. Fails soft: renders null.
  */
 
 type TrendingWindow = "week" | "month";
@@ -21,10 +22,9 @@ type TrendingRow = {
   tagline: string;
   emoji: string;
   gradient: string;
-  logoUrl?: string | null;
-  score: number;
-  signals: { comments: number; reviews: number; saves: number };
-  category: { slug: string; name: string; emoji: string };
+  logoUrl: string | null;
+  /** Page views within the selected window (baked at build). */
+  views: number;
 };
 
 const WINDOWS: { value: TrendingWindow; label: string }[] = [
@@ -32,26 +32,10 @@ const WINDOWS: { value: TrendingWindow; label: string }[] = [
   { value: "month", label: "Month" },
 ];
 
-/** Human reason line, e.g. "3 new reviews · 5 saves this week". */
-function reasonLine(
-  signals: TrendingRow["signals"],
-  window: TrendingWindow,
-): string {
+/** Honest reason line: what actually ranked this row, e.g. "412 views this week". */
+function reasonLine(views: number, window: TrendingWindow): string {
   const span = window === "month" ? "this month" : "this week";
-  const parts: string[] = [];
-  if (signals.reviews > 0)
-    parts.push(
-      `${signals.reviews} new review${signals.reviews === 1 ? "" : "s"}`,
-    );
-  if (signals.saves > 0)
-    parts.push(
-      `${signals.saves} save${signals.saves === 1 ? "" : "s"} ${span}`,
-    );
-  if (signals.comments > 0)
-    parts.push(
-      `${signals.comments} comment${signals.comments === 1 ? "" : "s"}`,
-    );
-  return parts.join(" · ");
+  return `${views.toLocaleString("en-US")} view${views === 1 ? "" : "s"} ${span}`;
 }
 
 export function TrendingStrip() {
@@ -61,13 +45,27 @@ export function TrendingStrip() {
 
   useEffect(() => {
     let alive = true;
-    fetch(`/api/trending?window=${window}&limit=8`)
-      .then((r) => {
-        if (!r.ok) throw new Error("trending fetch failed");
-        return r.json() as Promise<{ rows: TrendingRow[] }>;
-      })
-      .then((d) => {
-        if (alive) setRows(d.rows);
+    loadIndex()
+      .then((data) => {
+        if (!alive) return;
+        const bySlug = new Map(data.tools.map((t) => [t.slug, t]));
+        const mapped = data.trending[window]
+          .map((t) => {
+            const tool = bySlug.get(t.slug);
+            if (!tool) return null;
+            return {
+              slug: tool.slug,
+              name: tool.name,
+              tagline: tool.tagline,
+              emoji: tool.emoji,
+              gradient: tool.gradient,
+              logoUrl: tool.logoUrl,
+              views: t.views,
+            } satisfies TrendingRow;
+          })
+          .filter((r): r is TrendingRow => r !== null)
+          .slice(0, 8);
+        setRows(mapped);
       })
       .catch(() => {
         if (alive) setRows([]);
@@ -83,15 +81,9 @@ export function TrendingStrip() {
     setRows(null); // skeletons while refetching
   };
 
-  // Failure, empty feed, or nothing that actually happened in the window.
-  //
-  // With no comments/reviews/saves every score is 0, and a wall of "+0.0"
-  // rows reads as fake telemetry — worse than no section. Hide it until
-  // there is genuine engagement to show.
-  const engaged = rows?.filter(
-    (r) => r.signals.comments + r.signals.reviews + r.signals.saves > 0,
-  );
-  if (rows !== null && (engaged?.length ?? 0) === 0) return null;
+  // Failure, empty feed, or nothing that actually happened in the window:
+  // an empty trending snapshot hides the section entirely.
+  if (rows !== null && rows.length === 0) return null;
 
   return (
     <section
@@ -103,15 +95,15 @@ export function TrendingStrip() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <p className="font-mono text-xs font-semibold tracking-[0.25em] text-ember uppercase">
-              Trending telemetry ({window})
+              Trending ({window})
             </p>
             <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
               What the community is testing.
             </h2>
             <p className="mt-3 max-w-xl text-sm text-white/60 text-pretty">
-              Ranked by real engagement (comments, reviews, and collection
-              saves) over the selected window. No paid placement, no editorial
-              weighting: a tool ranks here because people used it.
+              Ranked by real page views over the selected window. No paid
+              placement, no editorial weighting: a tool ranks here because
+              people opened it.
             </p>
           </div>
 
@@ -150,7 +142,7 @@ export function TrendingStrip() {
               />
             ))}
 
-          {engaged?.slice(0, 8).map((row, i) => (
+          {rows?.slice(0, 8).map((row, i) => (
             <div
               key={row.slug}
               className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] p-3 transition-colors hover:border-ember/40 hover:bg-white/[0.04]"
@@ -181,13 +173,13 @@ export function TrendingStrip() {
 
               <div className="flex shrink-0 flex-col items-end gap-1">
                 <span
-                  title="Trending engagement score"
+                  title="Page views in the selected window"
                   className="rounded border border-mint/30 bg-mint/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-mint"
                 >
-                  +{row.score.toFixed(1)}
+                  {row.views.toLocaleString("en-US")}
                 </span>
                 <span className="whitespace-nowrap font-mono text-[11px] text-white/50">
-                  {reasonLine(row.signals, window) || row.category.name}
+                  {reasonLine(row.views, window)}
                 </span>
               </div>
             </div>

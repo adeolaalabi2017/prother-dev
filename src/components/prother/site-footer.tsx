@@ -4,13 +4,10 @@ import Link from "next/link";
 import { Hexagon } from "lucide-react";
 import { useExplorer } from "./explorer-store";
 import { useSiteSettings } from "./use-site-settings";
-import { usePrivileged } from "./use-privileged";
 
 type FooterLink = {
   label: string;
   href: string;
-  /** Opens the maker status tracker overlay instead of navigating. */
-  tracker?: boolean;
   /** External / non-route href (mailto:, /api/*): rendered as <a>. */
   external?: boolean;
 };
@@ -34,7 +31,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
       { label: "Guides", href: "/journal" },
       { label: "FAQ", href: "/about" },
       { label: "Listing standards", href: "/about" },
-      { label: "RSS · Journal", href: "/api/rss", external: true },
+      { label: "RSS · Journal", href: "/rss.xml", external: true },
     ],
   },
   {
@@ -68,17 +65,12 @@ function FooterAnchor({ link }: { link: FooterLink }) {
 }
 
 export function SiteFooter() {
-  const setEditorOpen = useExplorer((s) => s.setEditorOpen);
-  const setTrackOpen = useExplorer((s) => s.setTrackOpen);
   // CMS-managed copy (Task 32): blanks keep the locked defaults.
   const settings = useSiteSettings();
   const tagline =
     settings["footer.tagline"] ||
     "The curated directory for AI tools. Search, compare, and save your stack.";
   const note = settings["footer.note"] || "Curated, human-reviewed.";
-  // Owner-only entries (admin gear, editor access) render solely for
-  // unlocked tabs: guests get no trace of either console in the DOM.
-  const privileged = usePrivileged();
   // Same brand mark as the header (Task 35): CMS logo URL wins, hexagon
   // glyph is the fallback: header and footer never disagree.
   const brandingLogoUrl = settings["branding.logoUrl"] ?? "";
@@ -109,16 +101,6 @@ export function SiteFooter() {
               <kbd className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-xs tracking-wider text-white/60 transition-colors hover:border-ember/40 hover:text-ember">
                 <span className="text-white/80">⌘K</span> SEARCH
               </kbd>
-              {privileged && (
-                <kbd className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-xs tracking-wider text-white/60 transition-colors hover:border-ember/40 hover:text-ember">
-                  <span className="text-white/80">⌘⇧E</span> EDITOR
-                </kbd>
-              )}
-              {privileged && (
-                <kbd className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2 py-1 font-mono text-xs tracking-wider text-white/60 transition-colors hover:border-ember/40 hover:text-ember">
-                  <span className="text-white/80">⌘⇧A</span> ADMIN
-                </kbd>
-              )}
             </div>
           </div>
 
@@ -130,17 +112,7 @@ export function SiteFooter() {
               <ul className="space-y-2">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    {l.tracker ? (
-                      <button
-                        type="button"
-                        onClick={() => setTrackOpen(true)}
-                        className="text-sm text-white/50 transition-colors hover:text-ember"
-                      >
-                        {l.label}
-                      </button>
-                    ) : (
-                      <FooterAnchor link={l} />
-                    )}
+                    <FooterAnchor link={l} />
                   </li>
                 ))}
               </ul>
@@ -158,34 +130,6 @@ export function SiteFooter() {
             <Link href="/about" className="rounded-sm transition-colors hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink">STANDARDS</Link>
             <span aria-hidden>·</span>
             <Link href="/privacy" className="rounded-sm transition-colors hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink">PRIVACY</Link>
-            <span aria-hidden>·</span>
-            <span>STATUS</span>
-            {privileged && (
-              <>
-                <span aria-hidden>·</span>
-                <button
-                  type="button"
-                  onClick={() => setEditorOpen(true)}
-                  className="rounded px-1 py-0.5 transition-colors hover:text-ember"
-                  title="Editor review console (⌘⇧E)"
-                >
-                  EDITOR ACCESS
-                </button>
-              </>
-            )}
-            {privileged && (
-              <>
-                <span aria-hidden>·</span>
-                <Link
-                  href="/admin"
-                  prefetch={false}
-                  className="rounded px-1 py-0.5 transition-colors hover:text-ember"
-                  title="Admin console (⌘⇧A)"
-                >
-                  ADMIN
-                </Link>
-              </>
-            )}
           </div>
         </div>
       </div>

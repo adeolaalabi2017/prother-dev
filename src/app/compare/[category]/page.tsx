@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, ExternalLink, Star, X } from "lucide-react";
 import { CompareMatrixView } from "@/components/prother/compare-matrix";
 import { ToolLogo } from "@/components/prother/tool-logo";
 import { CATEGORIES } from "@/components/prother/categories";
 import type { CompareMatrix } from "@/lib/compare";
 import { createServerConvexClient } from "@/lib/convex";
+import { getD1 } from "@/lib/d1/client";
+import { comparisons, tools } from "@/lib/d1/schema";
+import { desc, eq } from "drizzle-orm";
 import {
-  convexCompareBump,
   shadowCompareCategories,
   shadowCompareMatrix,
   shadowCompareView,
 } from "@/lib/data";
+import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
 import { cn } from "@/lib/utils";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 
@@ -20,16 +23,76 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
  * /compare/[category] - dual purpose indexable comparison route:
  * 1. Category comparison landings (e.g. /compare/code-assistants)
  * 2. Pairwise "VS" comparison routes (e.g. /compare/cursor-vs-windsurf)
+ *
+ * Static export: params are prerendered from the SQLite snapshot. The VS
+ * set covers the curated showdowns, the pairs recorded in the comparisons
+ * table (both tools live), and the top-3 pairs linked from the category
+ * pages. Non-canonical pair orderings are not prerendered.
  */
-
-// ISR: category landings and pairwise VS routes render on first request, are
-// stored in the R2 incremental cache (open-next.config.ts) and regenerate in
-// the background after 1h. No searchParams or request APIs are read here.
-export const revalidate = 3600;
-
-// No build-time prerender: pages render on demand, then cache.
 export async function generateStaticParams() {
-  return [];
+  const db = await getD1();
+  if (!db) return [];
+  const params = CATEGORIES.map((c) => ({ category: c.slug }));
+
+  const live = new Set(
+    (
+      await db
+        .select({ slug: tools.slug })
+        .from(tools)
+        .where(eq(tools.status, "live"))
+    ).map((r) => r.slug),
+  );
+
+  const vs = new Set<string>();
+  // Curated showdowns (canonical indexable set, mirrors the sitemap).
+  for (const s of POPULAR_SHOWDOWNS) {
+    if (live.has(s.toolA) && live.has(s.toolB)) {
+      vs.add([s.toolA, s.toolB].sort().join("-vs-"));
+    }
+  }
+  // Pairs with recorded views (the "More Popular Comparisons" links).
+  const cmp = await db
+    .select({ a: comparisons.aSlug, b: comparisons.bSlug })
+    .from(comparisons)
+    .orderBy(desc(comparisons.views))
+    .limit(600);
+  for (const p of cmp) {
+    if (live.has(p.a) && live.has(p.b)) {
+      vs.add([p.a, p.b].sort().join("-vs-"));
+    }
+  }
+  // Top-3 pairwise links rendered on /categories/[slug].
+  const ranked = await db
+    .select({
+      slug: tools.slug,
+      categoryId: tools.categoryId,
+      pinned: tools.pinned,
+      editorsPick: tools.editorsPick,
+      createdAt: tools.createdAt,
+    })
+    .from(tools)
+    .where(eq(tools.status, "live"));
+  const byCat = new Map<string, string[]>();
+  for (const t of [...ranked].sort(
+    (a, b) =>
+      b.pinned - a.pinned ||
+      Number(b.editorsPick) - Number(a.editorsPick) ||
+      b.createdAt - a.createdAt,
+  )) {
+    const list = byCat.get(t.categoryId) ?? [];
+    if (list.length < 3) list.push(t.slug);
+    byCat.set(t.categoryId, list);
+  }
+  for (const list of byCat.values()) {
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) {
+        vs.add([list[i]!, list[j]!].sort().join("-vs-"));
+      }
+    }
+  }
+
+  for (const slug of vs) params.push({ category: slug });
+  return params;
 }
 
 type Params = { params: Promise<{ category: string }> };
@@ -115,7 +178,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     const canonicalPair = [slugA, slugB].sort().join("-vs-");
     const title = `${res.a.name} vs ${res.b.name}: Side-by-Side Comparison | Prother`;
     const description = `Compare ${res.a.name} vs ${res.b.name} side by side: pricing, community ratings, features, and honest specs.`;
-    const og = `/api/og?a=${encodeURIComponent(slugA)}&b=${encodeURIComponent(slugB)}`;
 
     return {
       title,
@@ -126,13 +188,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
         description,
         siteName: "Prother",
         type: "website",
-        images: [{ url: og, width: 1200, height: 630 }],
       },
       twitter: {
         card: "summary_large_image",
         title,
         description,
-        images: [og],
       },
     };
   }
@@ -145,7 +205,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   }
   const title = `${cat.name}: compare AI tools | Prother`;
   const description = `Compare ${cat.toolCount} ${cat.name} tools side by side: pricing, ratings, API access, and the features that matter for this category.`;
-  const og = `/api/og?category=${encodeURIComponent(cat.slug)}&compare=1`;
   return {
     title,
     description,
@@ -155,9 +214,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description,
       siteName: "Prother",
       type: "website",
-      images: [{ url: og, width: 1200, height: 630 }],
     },
-    twitter: { card: "summary_large_image", title, description, images: [og] },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -173,29 +231,15 @@ export default async function CompareCategoryPage({ params }: Params) {
     if (parts.length !== 2 || !parts[0] || !parts[1]) notFound();
     const [slugA, slugB] = parts;
 
-    // Enforce single canonical showdown URL (alphabetical ordering)
-    const canonicalPair = [slugA, slugB].sort().join("-vs-");
-    if (category !== canonicalPair) {
-      redirect(`/compare/${canonicalPair}`);
-    }
-
-    const [viewRes, catsRaw] = await Promise.all([
-      shadowCompareView(client, slugA, slugB, 6),
-      getCategories(),
-    ]);
+    const viewRes = await shadowCompareView(client, slugA, slugB, 6);
 
     if (!viewRes || "error" in viewRes || !viewRes.a || !viewRes.b) {
       notFound();
     }
 
-    // Bump comparison view stats in background
-    convexCompareBump(client, { aSlug: slugA, bSlug: slugB }).catch(() => {});
-
     const { a: toolA, b: toolB, popular } = viewRes;
-    const cats = mergeCategories(catsRaw);
     const targetCategory = toolA.category.slug;
-    const initialTools = [slugA, slugB];
-    const initialMatrix = await getMatrix(targetCategory, initialTools);
+    const initialMatrix = await getMatrix(targetCategory, [slugA, slugB]);
     const siteBase = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
     const breadcrumbJsonLd = {
       "@context": "https://schema.org",
@@ -567,12 +611,7 @@ export default async function CompareCategoryPage({ params }: Params) {
             </div>
 
             <div className="mt-6">
-              <CompareMatrixView
-                categories={cats}
-                initialMatrix={initialMatrix}
-                initialCategory={targetCategory}
-                initialTools={initialTools}
-              />
+              <CompareMatrixView matrix={initialMatrix} />
             </div>
           </section>
 
@@ -640,8 +679,6 @@ export default async function CompareCategoryPage({ params }: Params) {
   if (!cat) notFound();
 
   let initialMatrix: CompareMatrix | null = await getMatrix(category, []);
-  let initialTools: string[] = [];
-
   // No explicit selection: feature the top 2 live options so the page paints
   // a complete table instead of an empty shell.
   if (
@@ -649,7 +686,7 @@ export default async function CompareCategoryPage({ params }: Params) {
     initialMatrix.tools.length === 0 &&
     initialMatrix.options.length >= 2
   ) {
-    initialTools = initialMatrix.options.slice(0, 2).map((o) => o.slug);
+    const initialTools = initialMatrix.options.slice(0, 2).map((o) => o.slug);
     initialMatrix = (await getMatrix(category, initialTools)) ?? initialMatrix;
   }
 
@@ -707,18 +744,13 @@ export default async function CompareCategoryPage({ params }: Params) {
           </h1>
           <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/60 sm:text-lg">
             {cat.toolCount} {cat.name} tools side by side: pricing, API access,
-            and the features that matter. Add or remove tools to update the
-            table.
+            and the features that matter, with the top of the category
+            preselected.
           </p>
         </header>
 
         <div className="mt-10">
-          <CompareMatrixView
-            categories={cats}
-            initialMatrix={initialMatrix}
-            initialCategory={cat.slug}
-            initialTools={initialTools}
-          />
+          <CompareMatrixView matrix={initialMatrix} />
         </div>
       </div>
     </div>

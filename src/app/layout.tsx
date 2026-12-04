@@ -2,13 +2,11 @@ import type { Metadata } from "next";
 import { ThemeProvider } from "@/components/prother/theme-provider";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
-import { AuthProvider } from "@/components/prother/auth-provider";
 import { ScrollProgress } from "@/components/prother/scroll-progress";
+import { BackToTop } from "@/components/prother/back-to-top";
+import { ToolExplorerHost } from "@/components/prother/tool-explorer-host";
 import { SiteHeader } from "@/components/prother/site-header";
 import { SiteFooter } from "@/components/prother/site-footer";
-import { GlobalOverlays } from "@/components/prother/global-overlays";
-import { AnalyticsPing } from "@/components/prother/analytics-ping";
-import { ClarityAnalytics } from "@/components/prother/clarity-analytics";
 import { siteUrl } from "@/lib/site-url";
 import { createServerConvexClient } from "@/lib/convex";
 import { shadowSiteSettings } from "@/lib/data";
@@ -52,6 +50,10 @@ export async function generateMetadata(): Promise<Metadata> {
     if (map["seo.defaultDescription"])
       description = map["seo.defaultDescription"];
     faviconUrl = map["branding.faviconUrl"] ?? "";
+    // Editor-uploaded favicons served from the retired media route have no
+    // static counterpart: fall back to the committed icons instead of a
+    // dead link on every page.
+    if (faviconUrl.startsWith("/api/")) faviconUrl = "";
   }
 
   return {
@@ -77,16 +79,17 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: "Prother",
       type: "website",
       locale: "en_US",
-      images: [{ url: "/api/og", width: 1200, height: 630 }],
+      // Static share card, prerendered at build (scripts/build-og-images.ts).
+      images: [{ url: "/og/site.png", width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: ["/api/og"],
+      images: ["/og/site.png"],
     },
     alternates: {
-      types: { "application/rss+xml": "/api/rss" },
+      types: { "application/rss+xml": "/rss.xml" },
     },
     icons: faviconUrl
       ? [{ url: faviconUrl }]
@@ -99,10 +102,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Shared chrome — header, footer, overlays, and the full-page deep-link
- * stack live here so every dedicated route (/tools, /journal, /about,
- * /submit) gets the same shell. Stack order matters: later components
- * render on top (higher in DOM).
+ * Shared chrome — header, footer, and the back-to-top control live here so
+ * every dedicated route gets the same shell. The old deep-link overlay stack
+ * (GlobalOverlays, AuthProvider, analytics pings) was retired with the
+ * static export: those features needed a runtime server.
  */
 export default function RootLayout({
   children,
@@ -130,19 +133,15 @@ export default function RootLayout({
             class is set pre-hydration by our inline theme script, so
             there is no first-paint flash. */}
         <ThemeProvider>
-          <AuthProvider>
-            <div className="flex min-h-screen flex-col overflow-x-clip bg-ink text-foreground">
-                <ScrollProgress />
-                <SiteHeader />
-                <main id="main-content" className="flex-1">{children}</main>
-                <SiteFooter />
-                <GlobalOverlays />
-                {/* First-party, cookieless pageview ping (Task 28) - renders null */}
-                <AnalyticsPing />
-                {/* Microsoft Clarity user behavior, heatmaps and session recordings - renders null */}
-                <ClarityAnalytics />
-            </div>
-          </AuthProvider>
+          <div className="flex min-h-screen flex-col overflow-x-clip bg-ink text-foreground">
+              <ScrollProgress />
+              <SiteHeader />
+              <main id="main-content" className="flex-1">{children}</main>
+              <SiteFooter />
+              <BackToTop />
+              {/* ⌘K command palette (static catalog, no Convex) */}
+              <ToolExplorerHost />
+          </div>
         </ThemeProvider>
         <Toaster />
       </body>

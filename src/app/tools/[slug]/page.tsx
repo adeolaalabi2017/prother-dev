@@ -17,8 +17,7 @@ import { cn } from "@/lib/utils";
 import { Breadcrumbs } from "@/lib/breadcrumbs";
 import { ToolDetailActions } from "@/components/prother/tool-detail-actions";
 import { ToolInstallBox } from "@/components/prother/tool-install-box";
-import { ToolReviewsSection } from "@/components/prother/tool-reviews-section";
-import { ClaimListing } from "@/components/prother/claim-listing";
+import { ToolReviewsStatic } from "@/components/prother/tool-reviews-static";
 import { ToolBadgeEmbed } from "@/components/prother/tool-badge-embed";
 import { createServerConvexClient } from "@/lib/convex";
 import { shadowToolPageData } from "@/lib/data";
@@ -28,6 +27,9 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
 import { getGithubStats, formatCompact } from "@/lib/github";
 import { getToolInstallInfo } from "@/lib/tool-install";
 import { getGuidesForTool } from "@/lib/journal-relations";
+import { getD1 } from "@/lib/d1/client";
+import { tools } from "@/lib/d1/schema";
+import { eq } from "drizzle-orm";
 
 /**
  * /tools/[slug] - OpenStore direction (Oct 2026).
@@ -40,14 +42,23 @@ import { getGuidesForTool } from "@/lib/journal-relations";
  * the reference: hero > proof > verdict > about > related.
  */
 
-// ISR: rendered on first request, stored in the R2 incremental cache
-// (open-next.config.ts), regenerated in the background after 6h.
-// Shared across data centres, so most hits never boot the Next server.
-export const revalidate = 21600;
+// Static export: every live tool page pre-renders at build from the data
+// snapshot. force-static replaces the old 6h ISR window - content changes
+// ship on deploy now, and dynamic/revalidate knobs are unsupported with
+// output: "export".
+export const dynamic = "force-static";
 
-// No build-time prerender: pages render on demand, then cache.
+// Live tool slugs from the snapshot: the full page list for the static
+// build. On a runtime build (no binding) this returns [] and pages render
+// on demand instead.
 export async function generateStaticParams() {
-  return [];
+  const db = await getD1();
+  if (!db) return [];
+  const rows = await db
+    .select({ slug: tools.slug })
+    .from(tools)
+    .where(eq(tools.status, "live"));
+  return rows.map((r) => ({ slug: r.slug }));
 }
 
 type Params = { params: Promise<{ slug: string }> };
@@ -248,7 +259,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       siteName: "Prother",
       images: [
         {
-          url: `/api/og?tool=${encodeURIComponent(slug)}`,
+          url: `/og/tools/${encodeURIComponent(slug)}.png`,
           width: 1200,
           height: 630,
         },
@@ -258,7 +269,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       card: "summary_large_image",
       title,
       description,
-      images: [`/api/og?tool=${encodeURIComponent(slug)}`],
+      images: [`/og/tools/${encodeURIComponent(slug)}.png`],
     },
   };
 }
@@ -441,7 +452,7 @@ export default async function ToolPage({ params }: Params) {
         ? "macOS, Windows, Linux"
         : "Web-based",
     url: `${SITE_BASE}/tools/${tool.slug}`,
-    image: `${SITE_BASE}/api/og?tool=${encodeURIComponent(tool.slug)}`,
+    image: `${SITE_BASE}/og/tools/${encodeURIComponent(tool.slug)}.png`,
     ...(checklist.length > 0 ? { featureList: checklist } : {}),
     offers: {
       "@type": "Offer",
@@ -741,8 +752,7 @@ export default async function ToolPage({ params }: Params) {
                   </span>
                 </summary>
                 <div className="pt-4">
-                  <ToolReviewsSection
-                    slug={tool.slug}
+                  <ToolReviewsStatic
                     toolName={name}
                     initialReviews={reviews}
                     initialAggregate={aggregate}
@@ -1073,12 +1083,25 @@ export default async function ToolPage({ params }: Params) {
                 </span>
                 <span className="hidden group-open:inline">Hide claim options</span>
               </summary>
-              <div className="pt-3">
-                <ClaimListing
-                  slug={tool.slug}
-                  maker={tool.makerHandle}
-                  claimed={tool.claimed}
-                />
+              <div className="pt-3 text-sm text-white/65">
+                {tool.claimed ? (
+                  <p>
+                    This listing is claimed and maintained by its maker. Updates
+                    ship with the next directory deploy.
+                  </p>
+                ) : (
+                  <p>
+                    Are you the maker of {name}? Email{" "}
+                    <a
+                      href="mailto:makers@prother.dev"
+                      className="text-ember transition-colors hover:text-ember-hot"
+                    >
+                      makers@prother.dev
+                    </a>{" "}
+                    from your work address to claim this listing and keep its
+                    specs current.
+                  </p>
+                )}
               </div>
             </details>
 

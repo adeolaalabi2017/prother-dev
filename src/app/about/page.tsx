@@ -27,14 +27,14 @@ export const metadata: Metadata = {
       "A curated search & discovery platform for AI tools: 8 categories, six published listing standards, and honest reviews.",
     siteName: "Prother",
     type: "website",
-    images: [{ url: "/api/og", width: 1200, height: 630 }],
+    images: [{ url: "/og/site.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
     title: "About Prother, the AI tools directory",
     description:
       "A curated search & discovery platform for AI tools: 8 categories, six published listing standards, and honest reviews.",
-    images: ["/api/og"],
+    images: ["/og/site.png"],
   },
 };
 

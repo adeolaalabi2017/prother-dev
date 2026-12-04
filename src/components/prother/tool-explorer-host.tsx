@@ -6,9 +6,8 @@ import dynamic from "next/dynamic";
  * Client-only mount for the ToolExplorer overlay.
  *
  * next/dynamic with ssr:false cannot live in a Server Component, so the
- * layout imports this host instead. tool-explorer subscribes via
- * convex/react, whose module evaluation pulls the `ws` Node client and
- * throws on Workers (see convex-provider.tsx).
+ * layout imports this host instead. The palette runs on the baked catalog;
+ * no Convex runtime is involved.
  */
 export const ToolExplorerHost = dynamic(
   () =>

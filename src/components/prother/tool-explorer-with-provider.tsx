@@ -1,16 +1,12 @@
 "use client";
 
-import { ConvexClientProvider } from "./convex-provider";
 import { ToolExplorer } from "./tool-explorer";
 
 /**
- * The command palette needs Convex realtime context. Keep that client-only
- * dependency inside the palette island rather than around the whole app.
+ * The palette used to need Convex realtime context; the static export
+ * serves trending and results from the baked catalog, so the provider
+ * wrapper is gone and the explorer mounts directly.
  */
 export function ToolExplorerWithProvider() {
-  return (
-    <ConvexClientProvider>
-      <ToolExplorer />
-    </ConvexClientProvider>
-  );
+  return <ToolExplorer />;
 }

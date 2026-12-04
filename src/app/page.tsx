@@ -7,268 +7,30 @@ import { TrendingStrip } from "@/components/prother/trending-strip";
 import { CompareSection } from "@/components/prother/compare-section";
 import { CATEGORIES } from "@/components/prother/categories";
 import { EditorsPicks } from "@/components/prother/editors-picks";
-import { clamp } from "@/lib/og";
 import { cn } from "@/lib/utils";
 import { CATEGORY_BLURBS } from "@/lib/category-blurbs";
 import { createServerConvexClient } from "@/lib/convex";
-import { shadowHomepage, shadowMetaEntities, shadowSite } from "@/lib/data";
+import { shadowHomepage, shadowSite } from "@/lib/data";
 import { safeJsonLd } from "@/lib/safe-json-ld";
-
-/** Convex-only entity lookups for deep-link metadata (null on failure:
- *  the homepage never 500s on a metadata read). */
-async function metaEntities(args: {
-  toolSlug?: string;
-  postSlug?: string;
-  categorySlug?: string;
-  collectionSlug?: string;
-  compareA?: string;
-  compareB?: string;
-}) {
-  try {
-    return await shadowMetaEntities(createServerConvexClient()!, args);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * The landing page: search & discovery for the AI tools directory. Hero +
  * categories + Editor's Picks + trending; everything else lives on dedicated
- * routes (/tools, /categories, /journal, /about, /submit).
+ * routes (/tools, /categories, /journal, /about).
  *
- * The metadata plumbing below serves the single-route deep links (?tool=,
- * ?post=, ?category=, ?compare=, ?collection=): post-sandbox these become
- * real routes one-to-one.
- *
- * force-dynamic: the server-rendered sections read the CMS-managed site copy
- * (SiteSetting KV, Task 32), so editor saves must appear on the next request.
- *
- * ISR with revalidate=60 balances freshness with performance: editor saves
- * appear within a minute, and visitors get near-instant TTFB from the cache.
+ * Static export: every section renders once per deploy from the build-time
+ * data snapshot (lib/d1/client.ts binds db/static.db). The legacy deep-link
+ * metadata branches (?tool=, ?post=, ?compare=, ...) were retired with the
+ * overlay stack - those entities all have real canonical routes now.
  */
-export const revalidate = 60;
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": "/rss.xml" },
+  },
+};
 
-export async function generateMetadata({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}): Promise<Metadata> {
-  const params = await searchParams;
-  const first = (v: string | string[] | undefined) =>
-    (Array.isArray(v) ? v[0] : v)?.trim() || null;
-
-  const toolSlug = first(params.tool);
-  const postSlug = first(params.post);
-  const categorySlug = first(params.category);
-  const collectionSlug = first(params.collection);
-  const compareRaw = first(params.compare);
-  const mineView = first(params.mine);
-
-  // Phase 5: one Convex fetch for every deep-link branch (Prisma-shaped
-  // adapters below; each branch still falls back to its Prisma lookup).
-  const [cmpA, cmpB] = (compareRaw ?? "")
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-  const convexMeta = await metaEntities({
-    toolSlug: toolSlug ?? undefined,
-    postSlug: postSlug && !toolSlug ? postSlug : undefined,
-    categorySlug: categorySlug ?? undefined,
-    collectionSlug: collectionSlug ?? undefined,
-    compareA: cmpA,
-    compareB: cmpB,
-  });
-
-  // Journal deep link (?post=slug): article-level unfurl metadata.
-  if (postSlug && !toolSlug) {
-    const cxPost = convexMeta?.post;
-    const post =
-      cxPost && cxPost.status === "published"
-        ? {
-            ...cxPost,
-            publishedAt: cxPost.publishedAt
-              ? new Date(cxPost.publishedAt)
-              : null,
-          }
-        : null;
-    if (post && post.status === "published") {
-      const title = post.seoTitle || `${post.title} | Prother Journal`;
-      const description = clamp(post.seoDescription || post.excerpt, 200);
-      return {
-        title,
-        description,
-        keywords: post.keywords
-          ? post.keywords
-              .split(",")
-              .map((k) => k.trim())
-              .filter(Boolean)
-          : undefined,
-        // The overlay serves homepage HTML: fold it into the real article.
-        alternates: { canonical: `/journal/${post.slug}` },
-        openGraph: {
-          title,
-          description,
-          type: "article",
-          publishedTime: post.publishedAt?.toISOString(),
-          authors: [post.author],
-          images: [
-            {
-              url: `/api/og?post=${encodeURIComponent(post.slug)}`,
-              width: 1200,
-              height: 630,
-            },
-          ],
-        },
-        twitter: {
-          card: "summary_large_image",
-          title,
-          description,
-          images: [`/api/og?post=${encodeURIComponent(post.slug)}`],
-        },
-      };
-    }
-    return {};
-  }
-
-  if (toolSlug) {
-    const tool = convexMeta?.tool;
-    if (tool) {
-      const title = `${tool.name} · ${tool.tagline} | Prother`;
-      const description = clamp(
-        `${tool.category.name} · ${tool.pricingModel}. ${tool.description || tool.tagline}`,
-        200,
-      );
-      return {
-        title,
-        description,
-        // /tools/[slug] shipped (Task 25): fold the legacy ?tool= deep link
-        // into the real tool page's canonical URL.
-        alternates: { canonical: `/tools/${encodeURIComponent(toolSlug)}` },
-        openGraph: {
-          title,
-          description,
-          type: "article",
-          images: [
-            {
-              url: `/api/og?tool=${encodeURIComponent(toolSlug)}`,
-              width: 1200,
-              height: 630,
-            },
-          ],
-        },
-        twitter: {
-          card: "summary_large_image",
-          title,
-          description,
-          images: [`/api/og?tool=${encodeURIComponent(toolSlug)}`],
-        },
-      };
-    }
-    return {};
-  }
-
-  // Compare deep link (?compare=a,b): "A vs B" head-to-head unfurl.
-  if (compareRaw) {
-    const [aSlug, bSlug] = compareRaw
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
-    if (aSlug && bSlug) {
-      const [a, b] = [convexMeta?.compareA, convexMeta?.compareB];
-      if (a && b) {
-        const title = `${a.name} vs ${b.name} · Compare AI tools | Prother`;
-        const description = clamp(
-          `Side-by-side comparison of ${a.name} (${a.tagline}) and ${b.name} (${b.tagline}): pricing, ratings, and features.`,
-          200,
-        );
-        return {
-          title,
-          description,
-          alternates: {
-            canonical: `/?compare=${encodeURIComponent(compareRaw)}`,
-          },
-        };
-      }
-    }
-    return {};
-  }
-
-  // Public collection deep link (?collection=slug).
-  if (collectionSlug) {
-    const cxCollection = convexMeta?.collection;
-    const shaped = cxCollection
-      ? {
-          ...cxCollection,
-          _count: { items: cxCollection.itemCount },
-        }
-      : null;
-    if (shaped && shaped.isPublic) {
-      const title = `${shaped.name} · Curated collection | Prother`;
-      const description = clamp(
-        `${shaped.description || `A curated collection of ${shaped._count.items} AI tools`}, hand-picked by ${shaped.ownerName} on Prother.`,
-        200,
-      );
-      return {
-        title,
-        description,
-        alternates: {
-          canonical: `/?collection=${encodeURIComponent(collectionSlug)}`,
-        },
-      };
-    }
-    return {};
-  }
-
-  // Category browse deep link (?category=slug): curated SEO intro copy.
-  if (categorySlug) {
-    const cxCategory = convexMeta?.category;
-    const cat = cxCategory
-      ? {
-          ...cxCategory,
-          _count: { tools: cxCategory.toolCount },
-        }
-      : null;
-    if (cat) {
-      const blurb = CATEGORY_BLURBS[cat.slug] ?? "";
-      const title = `${cat.name} · AI tools, ranked | Prother`;
-      const description = clamp(
-        `${blurb} ${cat._count.tools} tools listed.`,
-        200,
-      );
-      return {
-        title,
-        description,
-        // Categories live at their real /categories/[slug] routes (Task 25).
-        alternates: {
-          canonical: `/categories/${encodeURIComponent(categorySlug)}`,
-        },
-      };
-    }
-    return {};
-  }
-
-  // Personal space (?mine=collections): never indexed.
-  if (mineView) {
-    return {
-      title: "My collections & follows | Prother",
-      robots: { index: false },
-      alternates: { canonical: "/" },
-    };
-  }
-
-  // Default (incl. pure-UI overlays like ?saved=mine): fold query variants
-  // into the clean homepage URL so crawlers never index duplicate shells.
-  // NOTE: page-level alternates REPLACE the layout's (shallow merge), so the
-  // default homepage branch re-advertises the main RSS feed itself.
-  return {
-    alternates: {
-      canonical: "/",
-      types: { "application/rss+xml": "/api/rss" },
-    },
-  };
-}
-
-// ── Server data for the two static sections ──────────────────────────────
+// ── Server data for the static sections ──────────────────────────────────
 
 type HomepageBundle = Awaited<ReturnType<typeof shadowHomepage>>;
 
@@ -537,8 +299,9 @@ function ClosingBand({ copy }: { copy: Record<string, string> }) {
 }
 
 /** Homepage entity graph: WebSite + Organization (brand identity for the
- *  knowledge panel). The SearchAction is honest since Task 25: /tools?q=…
- *  renders scored results server-side. */
+ *  knowledge panel). The SearchAction is honest: /tools search runs
+ *  client-side over the baked catalog with server-rendered results for the
+ *  default directory. */
 export default async function Page() {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
   const jsonLd = {
@@ -569,7 +332,7 @@ export default async function Page() {
         name: "Prother",
         logo: {
           "@type": "ImageObject",
-          url: `${base}/api/og`,
+          url: `${base}/og/site.png`,
           width: 1200,
           height: 630,
         },

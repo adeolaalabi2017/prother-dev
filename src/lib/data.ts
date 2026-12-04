@@ -20,6 +20,9 @@ type Client = ConvexHttpClient;
 export async function shadowSite(c: Client | null | undefined) {
   // D1-first (Convex migration wave 1): Workers serve site stats from D1
   // with zero Convex I/O. Local dev without bindings falls back to Convex.
+  // Static export: the SQLite snapshot is the primary source. The Convex
+  // client is optional now (unset on CI); when absent, the snapshot is the
+  // only source and the Convex fallback is skipped.
   try {
     const { d1SiteGet } = await import("@/lib/d1/queries");
     const d1 = await d1SiteGet();
@@ -28,7 +31,7 @@ export async function shadowSite(c: Client | null | undefined) {
     // fall through to Convex
   }
   if (!c) {
-    throw new Error("[data] NEXT_PUBLIC_CONVEX_URL is required; the Prisma/custom.db fallback was retired (Phase A, 2026-10-06).");
+    throw new Error("[data] no data source: bind D1 (d1/client.ts) or set NEXT_PUBLIC_CONVEX_URL.");
   }
   const res = await c.query(api.site.get, {});
   return withAnnouncement(res);
@@ -38,6 +41,9 @@ export async function shadowSite(c: Client | null | undefined) {
 export async function shadowSiteSettings(
   c: Client | null | undefined,
 ): Promise<Record<string, string>> {
+  // Static export: the SQLite snapshot is the primary source. The Convex
+  // client is optional now (unset on CI); when absent, the snapshot is the
+  // only source and the Convex fallback is skipped.
   try {
     const { d1SiteSettings } = await import("@/lib/d1/queries");
     const d1 = await d1SiteSettings();
@@ -46,7 +52,7 @@ export async function shadowSiteSettings(
     // fall through to Convex
   }
   if (!c) {
-    throw new Error("[data] NEXT_PUBLIC_CONVEX_URL is required; the Prisma/custom.db fallback was retired (Phase A, 2026-10-06).");
+    throw new Error("[data] no data source: bind D1 (d1/client.ts) or set NEXT_PUBLIC_CONVEX_URL.");
   }
   return (await c.query(api.site.get, {})).settings;
 }
@@ -108,9 +114,9 @@ export async function getToolLogoMap(_c: Client | null | undefined): Promise<Map
 }
 
 export async function shadowTrending(c: Client | null | undefined, window: "week" | "month", limit: number) {
-  if (!c) {
-    throw new Error("[data] NEXT_PUBLIC_CONVEX_URL is required; the Prisma/custom.db fallback was retired (Phase A, 2026-10-06).");
-  }
+  // No Convex client configured (static export): trending is client-side over
+  // the baked index, so an absent client just yields no rows.
+  if (!c) return { rows: [] } as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.trending.list, { window, limit }),
     getToolLogoMap(c),
@@ -140,9 +146,6 @@ export async function shadowBlog(c: Client | null | undefined, limit: number, ca
 }
 
 export async function shadowSearch(c: Client | null | undefined, q: string) {
-  if (!c) {
-    throw new Error("[data] NEXT_PUBLIC_CONVEX_URL is required; the Prisma/custom.db fallback was retired (Phase A, 2026-10-06).");
-  }
   try {
     const { d1Search } = await import("@/lib/d1/queries2");
     const d1 = await d1Search(q);
@@ -159,6 +162,8 @@ export async function shadowSearch(c: Client | null | undefined, q: string) {
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return { q, tools: [], categories: [], posts: [], counts: { tools: 0, posts: 0 } } as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.search.search, { q }),
     getToolLogoMap(c),
@@ -186,9 +191,6 @@ export async function shadowToolsDirectory(c: Client | null | undefined,
     pageSize: number;
   },
 ) {
-  if (!c) {
-    throw new Error("[data] NEXT_PUBLIC_CONVEX_URL is required; the Prisma/custom.db fallback was retired (Phase A, 2026-10-06).");
-  }
   // D1-first (migration wave 2). Falls back to Convex when bindings are absent.
   try {
     const { d1Directory } = await import("@/lib/d1/queries2");
@@ -212,6 +214,10 @@ export async function shadowToolsDirectory(c: Client | null | undefined,
     if (d1 && "error" in d1) return d1;
   } catch {
     // fall through to Convex
+  }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) {
+    throw new Error("[data] no data source: bind D1 (d1/client.ts) or set NEXT_PUBLIC_CONVEX_URL.");
   }
   const [res, logoMap] = await Promise.all([
     c.query(api.tools.directory, {
@@ -341,7 +347,6 @@ export async function shadowCompareMatrix(
   category: string,
   tools: string[],
 ) {
-  if (!c) return { category: null, tools: [], options: [] } as any;
   if (!category) return { error: "category_required" as const };
   try {
     const { d1CompareMatrix } = await import("@/lib/d1/content");
@@ -370,6 +375,8 @@ export async function shadowCompareMatrix(
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.compare.matrix, { category, tools }),
     getToolLogoMap(c),
@@ -394,7 +401,7 @@ export async function shadowCompareMatrix(
   return res;
 }
 
-export async function shadowCompareCategories(c: Client | null | undefined) { if (!c) return null as any;
+export async function shadowCompareCategories(c: Client | null | undefined) {
   try {
     const { d1CompareCategories } = await import("@/lib/d1/content");
     const d1 = await d1CompareCategories();
@@ -402,6 +409,8 @@ export async function shadowCompareCategories(c: Client | null | undefined) { if
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.compare.categories, {});
 }
 
@@ -619,7 +628,6 @@ export async function shadowCompareView(
   bSlug: string,
   limit: number,
 ) {
-  if (!c) return { a: null, b: null, popular: [] } as any;
   try {
     const { d1CompareView } = await import("@/lib/d1/analytics");
     const d1 = await d1CompareView(aSlug, bSlug, limit);
@@ -646,6 +654,8 @@ export async function shadowCompareView(
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.community.compareView, { aSlug, bSlug, limit }),
     getToolLogoMap(c),
@@ -670,9 +680,6 @@ export async function shadowCompareView(
 }
 
 export async function shadowToolPageData(c: Client | null | undefined, slug: string) {
-  if (!c) {
-    throw new Error("[data] NEXT_PUBLIC_CONVEX_URL is required; the Prisma/custom.db fallback was retired (Phase A, 2026-10-06).");
-  }
   try {
     const { d1ToolPageData } = await import("@/lib/d1/content");
     const d1 = await d1ToolPageData(slug);
@@ -701,6 +708,8 @@ export async function shadowToolPageData(c: Client | null | undefined, slug: str
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.tools.pageData, { slug }),
     getToolLogoMap(c),
@@ -866,7 +875,7 @@ export function convexMediaDeleteFull(c: Client, args: { id: string }) { if (!c)
 
 // ── Phase 5 — remaining SSR surfaces ──
 
-export async function shadowCategoryDetail(c: Client | null | undefined, slug: string) { if (!c) return null as any;
+export async function shadowCategoryDetail(c: Client | null | undefined, slug: string) {
   try {
     const { d1CategoryDetail2 } = await import("@/lib/d1/queries2");
     const d1 = await d1CategoryDetail2(slug);
@@ -886,6 +895,8 @@ export async function shadowCategoryDetail(c: Client | null | undefined, slug: s
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.categories.detail, { slug }),
     getToolLogoMap(c),
@@ -902,7 +913,7 @@ export async function shadowCategoryDetail(c: Client | null | undefined, slug: s
   return res;
 }
 
-export async function shadowHomepage(c: Client | null | undefined) { if (!c) return null as any;
+export async function shadowHomepage(c: Client | null | undefined) {
   try {
     const { d1Homepage } = await import("@/lib/d1/queries");
     const d1 = await d1Homepage();
@@ -919,6 +930,8 @@ export async function shadowHomepage(c: Client | null | undefined) { if (!c) ret
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   const [res, logoMap] = await Promise.all([
     c.query(api.tools.homepage, {}),
     getToolLogoMap(c),
@@ -940,7 +953,7 @@ export function shadowSerp(
   return c.query(api.tools.serp, args);
 }
 
-export async function shadowAdvertiseStats(c: Client) { if (!c) return null as any;
+export async function shadowAdvertiseStats(c: Client) {
   try {
     const { d1AdvertiseStats } = await import("@/lib/d1/content");
     const d1 = await d1AdvertiseStats();
@@ -948,6 +961,8 @@ export async function shadowAdvertiseStats(c: Client) { if (!c) return null as a
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.advertiseStats, {});
 }
 
@@ -972,7 +987,7 @@ export async function shadowMetaEntities(
   return c.query(api.seo.metaEntities, args);
 }
 
-export async function shadowJournalList(c: Client, limit: number) { if (!c) return null as any;
+export async function shadowJournalList(c: Client, limit: number) {
   try {
     const { d1BlogList } = await import("@/lib/d1/content");
     const d1 = await d1BlogList(limit, null);
@@ -980,12 +995,14 @@ export async function shadowJournalList(c: Client, limit: number) { if (!c) retu
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.posts.list, { limit });
 }
 
 // ── Phase 4 step 7 — SEO reads + bridge-adjacent writes ──
 
-export async function shadowSitemapData(c: Client) { if (!c) return null as any;
+export async function shadowSitemapData(c: Client) {
   try {
     const { d1SitemapData } = await import("@/lib/d1/queries2");
     const d1 = await d1SitemapData();
@@ -993,10 +1010,12 @@ export async function shadowSitemapData(c: Client) { if (!c) return null as any;
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.sitemapData, {});
 }
 
-export async function shadowRssPosts(c: Client, limit: number) { if (!c) return null as any;
+export async function shadowRssPosts(c: Client, limit: number) {
   try {
     const { d1RssPosts } = await import("@/lib/d1/content");
     const d1 = await d1RssPosts(limit);
@@ -1004,10 +1023,12 @@ export async function shadowRssPosts(c: Client, limit: number) { if (!c) return 
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.rssPosts, { limit });
 }
 
-export async function shadowOgTool(c: Client, slug: string) { if (!c) return null as any;
+export async function shadowOgTool(c: Client, slug: string) {
   try {
     const { d1OgTool } = await import("@/lib/d1/content");
     const d1 = await d1OgTool(slug);
@@ -1015,10 +1036,12 @@ export async function shadowOgTool(c: Client, slug: string) { if (!c) return nul
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.ogTool, { slug });
 }
 
-export async function shadowOgPost(c: Client, slug: string) { if (!c) return null as any;
+export async function shadowOgPost(c: Client, slug: string) {
   try {
     const { d1OgPost } = await import("@/lib/d1/content");
     const d1 = await d1OgPost(slug);
@@ -1026,10 +1049,12 @@ export async function shadowOgPost(c: Client, slug: string) { if (!c) return nul
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.ogPost, { slug });
 }
 
-export async function shadowBlogDetail(c: Client, slug: string) { if (!c) return null as any;
+export async function shadowBlogDetail(c: Client, slug: string) {
   try {
     const { d1BlogDetail } = await import("@/lib/d1/content");
     const d1 = await d1BlogDetail(slug);
@@ -1038,10 +1063,12 @@ export async function shadowBlogDetail(c: Client, slug: string) { if (!c) return
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.blogDetail, { slug });
 }
 
-export async function shadowBadgeTool(c: Client, slug: string) { if (!c) return null as any;
+export async function shadowBadgeTool(c: Client, slug: string) {
   try {
     const { d1BadgeTool } = await import("@/lib/d1/content");
     const d1 = await d1BadgeTool(slug);
@@ -1049,6 +1076,8 @@ export async function shadowBadgeTool(c: Client, slug: string) { if (!c) return 
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return null as any;
   return c.query(api.seo.badgeTool, { slug });
 }
 
@@ -1164,7 +1193,6 @@ export async function shadowSiteSetting(
   c: Client | null | undefined,
   key: string
 ): Promise<string | null | undefined> {
-  if (!c) return undefined;
   try {
     const { d1SiteSetting } = await import("@/lib/d1/admin");
     const d1 = await d1SiteSetting(key);
@@ -1173,6 +1201,8 @@ export async function shadowSiteSetting(
   } catch {
     // fall through to Convex
   }
+  // No Convex client configured (static export): the snapshot is the only source.
+  if (!c) return undefined;
   return c.query(api.site.getSetting, { key });
 }
 

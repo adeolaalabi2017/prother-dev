@@ -6,9 +6,9 @@ import { clamp } from "@/lib/og";
 import { blurbFor } from "@/lib/category-blurbs";
 import { cn } from "@/lib/utils";
 import { Breadcrumbs } from "@/lib/breadcrumbs";
-import { AdSlot } from "@/components/prother/ad-slot";
-import { placementEnabled } from "@/lib/ad-config";
 import { createServerConvexClient } from "@/lib/convex";
+import { getD1 } from "@/lib/d1/client";
+import { categories } from "@/lib/d1/schema";
 import { shadowCategoryDetail } from "@/lib/data";
 import { ToolLogo } from "@/components/prother/tool-logo";
 import { ToolDecisionCard } from "@/components/prother/tool-card";
@@ -22,14 +22,13 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
  * the tools, and a BreadcrumbList (free from <Breadcrumbs />).
  */
 
-// ISR: rendered on first request, stored in the R2 incremental cache
-// (open-next.config.ts), regenerated in the background after 1h.
-// Shared across data centres, so most hits never boot the Next server.
-export const revalidate = 3600;
-
-// No build-time prerender: pages render on demand, then cache.
+// Static export: every category is prerendered at build time from the
+// SQLite snapshot (db/static.db via lib/d1/client.ts).
 export async function generateStaticParams() {
-  return [];
+  const db = await getD1();
+  if (!db) return [];
+  const rows = await db.select({ slug: categories.slug }).from(categories);
+  return rows.map((r) => ({ slug: r.slug }));
 }
 
 type Params = { params: Promise<{ slug: string }> };
@@ -67,19 +66,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       description,
       siteName: "Prother",
       type: "website",
-      images: [
-        {
-          url: `/api/og?category=${encodeURIComponent(slug)}`,
-          width: 1200,
-          height: 630,
-        },
-      ],
+      images: [{ url: `/og/categories/${encodeURIComponent(slug)}.png`, width: 1200, height: 630 }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [`/api/og?category=${encodeURIComponent(slug)}`],
+      images: [`/og/categories/${encodeURIComponent(slug)}.png`],
     },
   };
 }
@@ -109,7 +102,6 @@ export default async function CategoryPage({ params }: Params) {
   }));
 
   const blurb = blurbFor(category.slug, category.name);
-  const spotlightOn = await placementEnabled("category_spotlight");
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -258,17 +250,6 @@ export default async function CategoryPage({ params }: Params) {
               ))}
             </div>
           </section>
-        )}
-
-        {/* Category Spotlight - the top slot sold on /advertise. Category-
-            targeted campaigns win here (targetCategory = slug or null). */}
-        {spotlightOn && (
-          <AdSlot
-            placement="category_spotlight"
-            category={category.slug}
-            variant="spotlight"
-            className="mt-8"
-          />
         )}
 
         {/* Ranked grid - real links to the SSR tool pages */}

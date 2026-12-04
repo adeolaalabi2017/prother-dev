@@ -1,0 +1,54 @@
+name: Static deploy (Cloudflare Pages)
+
+# Static export pipeline: fresh D1 snapshot -> SQLite snapshot + client
+# index + OG/badge/RSS artifacts -> `next build` (output: "export") ->
+# `wrangler pages deploy out`. The Workers/OpenNext pipeline (cf:* scripts)
+# is retired on this branch; main retains it until this branch merges.
+#
+# Required secrets:
+#   CLOUDFLARE_API_TOKEN  - D1 export + Pages deploy (needs D1 read and
+#                           Cloudflare Pages write permissions)
+#   CLOUDFLARE_ACCOUNT_ID
+#
+# If the snapshot db/static-d1.sql is committed (it is), the D1 export step
+# is skipped when those secrets are absent and the build uses the committed
+# snapshot instead: deploys stay possible without CF credentials.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: static-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Export fresh D1 snapshot
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: bunx wrangler d1 export prother --remote --output db/static-d1.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Build static site
+        run: bun run static:build
+
+      - name: Deploy to Cloudflare Pages
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+        run: bunx wrangler pages deploy out --project-name=prother --branch=main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

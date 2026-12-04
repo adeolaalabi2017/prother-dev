@@ -1,4 +1,52 @@
-# Deploying Prother to Cloudflare (Workers, via OpenNext)
+# Deploying Prother
+
+Prother ships in two modes. The **static export** (branch `static-export`,
+the current direction) builds every page at deploy time from a prod D1
+snapshot and hosts it on Cloudflare Pages - no server at runtime. The
+legacy **Workers/OpenNext** pipeline below stays documented for `main`
+until the static branch merges and the cutover completes.
+
+---
+
+# Static export (Cloudflare Pages)
+
+`bun run static:build` produces a fully static site in `out/`:
+
+1. `scripts/build-static-data.ts` exports prod D1 (`wrangler d1 export
+   prother --remote`, cached at `db/static-d1.sql`, pass `--refresh` to
+   re-export) into `db/static.db`, and emits the client catalog
+   `public/data/index.json` (tools, categories, posts, trending) plus
+   `public/data/site.json` (CMS settings + stats).
+2. `scripts/build-og-images.ts`, `scripts/build-badges.ts` and
+   `scripts/build-rss.ts` prerender the share cards (`public/og/`),
+   embed badges (`public/badges/`) and the RSS feed (`public/rss.xml`)
+   that the retired `/api/og`, `/api/badge/[slug]` and `/api/rss` routes
+   used to compute per request.
+3. `next build` with `STATIC_DATA=1` runs `output: "export"`: all reads go
+   through the drizzle layer bound to `db/static.db`
+   (`src/lib/d1/client.ts`), so pages, sitemap and metadata bake from the
+   snapshot. Search, directory filtering/sorting and trending run
+   client-side over `public/data/index.json`
+   (`src/lib/client-index.ts`).
+
+Deploy: the `static-deploy` GitHub Action refreshes the D1 snapshot (needs
+`CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` secrets; falls back to the
+committed snapshot without them), builds, and runs
+`wrangler pages deploy out`. Runtime headers/redirects live in
+`public/_headers` and `public/_redirects` (Cloudflare Pages format); the
+in-Next `redirects()`/`headers()` are skipped under the export.
+
+Retired with the static export: accounts/sessions (NextAuth), admin
+console, forums, comments/reviews submission, claims, tool submissions,
+ad serving, first-party analytics, media upload. The interactive slivers
+that remain (search, filters, compare tray, share) run client-side.
+
+Data freshness: the catalog is baked per deploy. New tools appear when the
+deploy workflow runs, not in real time.
+
+---
+
+# Cloudflare Workers (legacy, OpenNext)
 
 Next.js on Workers with static assets, driven by `@opennextjs/cloudflare`
 (Pages + `@cloudflare/next-on-pages` are deprecated/maintenance-mode).

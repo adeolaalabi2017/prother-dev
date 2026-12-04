@@ -11,20 +11,19 @@ import {
 import { cn } from "@/lib/utils";
 import { CATEGORIES } from "./categories";
 import { ToolLogo } from "./tool-logo";
-import type { SearchResponse } from "@/app/api/search/route";
-import { useQuery } from "convex/react";
-import { api } from "../../../convex/_generated/api.js";
+import type { SearchResponse } from "@/lib/directory-types";
+import {
+  loadIndex,
+  searchResponse,
+  trendingSlugs,
+  type IndexData,
+} from "@/lib/client-index";
 
 /**
- * Phase 4 step 2: realtime search. When a Convex URL is baked in at build
- * time, trending + results subscribe via useQuery (live updates, no
- * polling); otherwise the /api fetch fallback below serves. The index
- * counts footer always uses /api/search (cheap, single mount request).
+ * Static-export search: trending rows, results, and index counts come from
+ * the baked catalog (public/data/index.json, one lazy fetch) scored
+ * client-side with the same relevance functions the server pre-render uses.
  */
-const CONVEX_LIVE =
-  typeof process.env.NEXT_PUBLIC_CONVEX_URL === "string" &&
-  process.env.NEXT_PUBLIC_CONVEX_URL.length > 0;
-
 // ── Types ────────────────────────────────────────────────────────────────
 
 type TrendRow = {
@@ -33,10 +32,8 @@ type TrendRow = {
   tagline: string;
   emoji: string;
   gradient: string;
-  logoUrl?: string | null;
-  score: number;
-  signals: { comments: number; reviews: number; saves: number };
-  category?: { slug: string; name: string; emoji: string };
+  logoUrl: string | null;
+  category: { slug: string; name: string; emoji: string };
 };
 
 type Recent = {
@@ -94,12 +91,9 @@ function pricingChip(model: string, price: string | null): string {
 
 export function HeroSearch() {
   const [query, setQuery] = useState("");
-  const [debouncedQ, setDebouncedQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [results, setResults] = useState<{ q: string; data: SearchResponse } | null>(null);
-  const [trending, setTrending] = useState<TrendRow[]>([]);
+  const [index, setIndex] = useState<IndexData | null>(null);
   const [recents, setRecents] = useState<Recent[]>([]);
-  const [indexCounts, setIndexCounts] = useState<{ tools: number; posts: number } | null>(null);
   const [active, setActive] = useState<{ q: string; i: number } | null>(null);
   /** Listbox max-height fitted to the space actually left below the input. */
   const [maxListH, setMaxListH] = useState(440);
@@ -147,80 +141,6 @@ export function HeroSearch() {
     computeMaxH();
     setOpen(true);
   }, [loadRecents, computeMaxH]);
-
-  // Realtime subscriptions (no-op "skip" without a Convex URL — the
-  // provider always mounts, so these hooks never throw).
-  const liveTrending = useQuery(
-    api.trending.list,
-    CONVEX_LIVE ? { window: "week", limit: 5 } : "skip",
-  );
-  const liveSearch = useQuery(
-    api.search.search,
-    CONVEX_LIVE && debouncedQ ? { q: debouncedQ } : "skip",
-  );
-
-  useEffect(() => {
-    // Index counts always ride /api/search (one mount request).
-    let alive = true;
-    fetch("/api/search")
-      .then((r) => r.json() as Promise<SearchResponse>)
-      .then((d) => {
-        if (alive && d.counts) setIndexCounts(d.counts);
-      })
-      .catch(() => {
-        /* footer falls back to a static label */
-      });
-    // Trending fallback only when Convex is unavailable.
-    if (!CONVEX_LIVE) {
-      fetch("/api/trending?window=week&limit=5")
-        .then((r) => r.json() as Promise<{ rows?: TrendRow[] }>)
-        .then((d) => {
-          if (alive) setTrending(d.rows ?? []);
-        })
-        .catch(() => {
-          /* empty state hides the trending group */
-        });
-    }
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  // ── Debounced live search (180ms) ─────────────────────────────────────
-  // The debounce feeds useQuery when live, or the /api fetch fallback.
-  useEffect(() => {
-    const q = query.trim();
-    if (!q) {
-      // Deferred (not synchronous) so the effect never triggers a cascading
-      // render pass — behavior unchanged, it still clears on the next tick.
-      const t = window.setTimeout(() => setDebouncedQ(""), 0);
-      return () => window.clearTimeout(t);
-    }
-    if (CONVEX_LIVE) {
-      const t = window.setTimeout(() => setDebouncedQ(q), 180);
-      return () => window.clearTimeout(t);
-    }
-    const ctrl = new AbortController();
-    const t = window.setTimeout(() => {
-      fetch(`/api/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal })
-        .then((r) => r.json() as Promise<SearchResponse>)
-        .then((d) => setResults({ q, data: d }))
-        .catch(() => {
-          // Abort = a newer keystroke took over. Real failures materialize an
-          // empty payload so the spinner resolves into the no-match state.
-          if (!ctrl.signal.aborted) {
-            setResults({
-              q,
-              data: { q, tools: [], categories: [], posts: [], counts: { tools: 0, posts: 0 } },
-            });
-          }
-        });
-    }, 180);
-    return () => {
-      ctrl.abort();
-      window.clearTimeout(t);
-    };
-  }, [query]);
 
   // Keep the fit correct if the window is resized while the dropdown is
   // open (scroll is locked, so only genuine resizes can move the input).
@@ -273,41 +193,32 @@ export function HeroSearch() {
 
   // ── Derived state (no stale clears — everything is computed) ──────────
   const q = query.trim();
-  // Live subscription wins when present; the fetch fallback covers the
-  // no-Convex build and the brief window before first subscription data.
-  // A live payload whose q no longer matches is stale — ignore it exactly
-  // like the fetch path does (results.q === q).
-  const liveShown =
-    liveSearch && (liveSearch as SearchResponse).q === q
-      ? (liveSearch as SearchResponse)
-      : null;
-  const fetchShown = results && results.q === q ? results.data : null;
-  const shown = CONVEX_LIVE ? (liveShown ?? fetchShown) : fetchShown;
-  // CONVEX_LIVE is a module-level build flag, not component state, so it
-  // doesn't belong in the dependency array.
-  const trendingRows = useMemo(
-    () => (CONVEX_LIVE ? (liveTrending?.rows ?? []) : trending),
-    [liveTrending, trending]
-  );
-  const loading = q.length > 0 && shown === null;
-
-  // ── Search demand logging (one per query per mount) ────────────────────
-  // Fires when a displayed result set settles: normalized query + whether
-  // it returned zero results. Cookieless, aggregated server-side.
-  const searchLogged = useRef<Set<string>>(new Set());
-  useEffect(() => {
-    const d = shown;
-    if (!d || d.q !== q || q.length < 2) return;
-    if (searchLogged.current.has(q)) return;
-    searchLogged.current.add(q);
-    const n = d.tools.length + d.categories.length + d.posts.length;
-    fetch("/api/analytics/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q, n }),
-      keepalive: true,
-    }).catch(() => {});
-  }, [shown, q]);
+  const shown: SearchResponse | null =
+    index && q ? searchResponse(index, q) : null;
+  const indexCounts = index
+    ? { tools: index.tools.length, posts: index.posts.length }
+    : null;
+  const trendingRows: TrendRow[] = useMemo(() => {
+    if (!index) return [];
+    return trendingSlugs(index, "week", 5)
+      .map((t) => {
+        const tool = index.tools.find((x) => x.slug === t.slug);
+        if (!tool) return null;
+        return {
+          slug: tool.slug,
+          name: tool.name,
+          tagline: tool.tagline,
+          emoji: tool.emoji,
+          gradient: tool.gradient,
+          logoUrl: tool.logoUrl,
+          category: tool.category,
+        };
+      })
+      .filter((r): r is TrendRow => r !== null);
+  }, [index]);
+  // Scoring is synchronous, so results never pend: "loading" only applies
+  // while the catalog file itself is still downloading.
+  const loading = q.length > 0 && index === null;
 
   const groups = useMemo<Group[]>(() => {
     const out: Group[] = [];

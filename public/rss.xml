@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Prother Journal · AI tool discovery</title>
+    <link>https://prother.dev</link>
+    <description>Notes on finding, comparing, and choosing AI tools: reviews, directories, and ecosystem data from the Prother Journal.</description>
+    <language>en-us</language>
+    <lastBuildDate>Fri, 04 Dec 2026 22:37:39 GMT</lastBuildDate>
+    <ttl>1440</ttl>
+    <atom:link href="https://prother.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Claude Haiku 5.5: Benchmarks, Effort Scaling, and Pricing Analysis</title>
+      <link>https://prother.dev/journal/claude-haiku-5-5-benchmarks-and-pricing</link>
+      <guid isPermaLink="false">prother-post-claude-haiku-5-5-benchmarks-and-pricing</guid>
+      <pubDate>Wed, 07 Oct 2026 22:09:50 GMT</pubDate>
+      <description>Anthropic unveils Claude Haiku 5.5, pairing a 90% token price cut with frontier computer use and granular effort-level scaling. Here is our comprehensive benchmark breakdown.</description>
+      <category>Ecosystem</category>
+    </item>
+    <item>
+      <title>Cursor vs Windsurf: Which AI Code Editor Wins in 2026?</title>
+      <link>https://prother.dev/journal/cursor-vs-windsurf-2026</link>
+      <guid isPermaLink="false">prother-post-cursor-vs-windsurf-2026</guid>
+      <pubDate>Wed, 07 Oct 2026 21:39:02 GMT</pubDate>
+      <description>Cursor vs Windsurf in 2026: where each AI code editor genuinely wins, honest pricing notes, and who should pick which.</description>
+      <category>Playbooks</category>
+    </item>
+    <item>
+      <title>The SaaS Distribution Trap: What OpenAI DevDay 2026 Means for Software Vendors</title>
+      <link>https://prother.dev/journal/openai-devday-2026-saas-distribution-trap</link>
+      <guid isPermaLink="false">prother-post-openai-devday-2026-saas-distribution-trap</guid>
+      <pubDate>Tue, 29 Sep 2026 22:36:36 GMT</pubDate>
+      <description>OpenAI DevDay 2026 product launches challenge standalone SaaS apps across docs, code, meetings, and tasks. What the workflow squeeze means for software founders and defensibility.</description>
+      <category>Ecosystem</category>
+    </item>
+    <item>
+      <title>State of the AI Tooling Ecosystem: September 2026</title>
+      <link>https://prother.dev/journal/state-of-ai-tooling-ecosystem-2026</link>
+      <guid isPermaLink="false">prother-post-state-of-ai-tooling-ecosystem-2026</guid>
+      <pubDate>Sun, 20 Sep 2026 09:00:00 GMT</pubDate>
+      <description>A quarterly trend recap of the AI tooling ecosystem: category consolidation, agent frameworks growing up, local models going mainstream, and voice cloning&apos;s compliance reckoning.</description>
+      <category>Ecosystem</category>
+    </item>
+    <item>
+      <title>Designing a Category Taxonomy for AI Tools That Won&apos;t Rot</title>
+      <link>https://prother.dev/journal/category-taxonomy-design-for-ai-tools</link>
+      <guid isPermaLink="false">prother-post-category-taxonomy-design-for-ai-tools</guid>
+      <pubDate>Sat, 19 Sep 2026 09:00:00 GMT</pubDate>
+      <description>Seven categories, one per tool, plus a controlled tag vocabulary: the taxonomy decisions behind Prother, why &apos;Other&apos; is a trap, and the quarterly review that keeps the map matching the territory.</description>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>12 Questions Makers Ask Before Listing a Tool</title>
+      <link>https://prother.dev/journal/what-makers-ask-before-listing</link>
+      <guid isPermaLink="false">prother-post-what-makers-ask-before-listing</guid>
+      <pubDate>Fri, 18 Sep 2026 09:00:00 GMT</pubDate>
+      <description>Screenshots, pricing honesty, claims, review gating, claiming an unclaimed listing, the rejection flow: the twelve questions every maker asks before listing a tool, answered from real directory data.</description>
+      <category>Makers</category>
+    </item>
+    <item>
+      <title>SEO for AI Tool Directories: The Long-Tail System That Actually Works</title>
+      <link>https://prother.dev/journal/ai-tool-directory-seo-guide</link>
+      <guid isPermaLink="false">prother-post-ai-tool-directory-seo-guide</guid>
+      <pubDate>Thu, 17 Sep 2026 09:00:00 GMT</pubDate>
+      <description>Programmatic SEO for AI directories: how category pages, tool listing pages, and a searchable /tools index turn a curated directory into an organic acquisition machine: without doorway-page penalties.</description>
+      <category>Growth</category>
+    </item>
+    <item>
+      <title>Inside Prother&apos;s Listing Standards: S1–S6</title>
+      <link>https://prother.dev/journal/inside-prother-listing-standards</link>
+      <guid isPermaLink="false">prother-post-inside-prother-listing-standards</guid>
+      <pubDate>Wed, 16 Sep 2026 09:00:00 GMT</pubDate>
+      <description>The six listing standards every tool must clear to appear in Prother&apos;s directory: live &amp; accessible, AI-native, complete listing, honest presentation, safe &amp; legal, English listing, and the reasoning behind each.</description>
+      <category>Engineering</category>
+    </item>
+    <item>
+      <title>How to Evaluate an AI Tool in 15 Minutes</title>
+      <link>https://prother.dev/journal/how-to-evaluate-an-ai-tool-in-15-minutes</link>
+      <guid isPermaLink="false">prother-post-how-to-evaluate-an-ai-tool-in-15-minutes</guid>
+      <pubDate>Mon, 14 Sep 2026 09:00:00 GMT</pubDate>
+      <description>A practical 15-minute checklist for evaluating an AI tool before it touches your workflow: free-tier reality check, data retention, export paths, pricing math, and a 3-task test.</description>
+      <category>Playbooks</category>
+    </item>
+  </channel>
+</rss>

@@ -9,11 +9,28 @@ if (process.env.NEXT_CF_DEV === "1") {
   );
 }
 
+// Static export cannot declare redirects/headers in the Next config
+// (unsupported with output: "export"); the static build ships the same
+// rules as public/_redirects + public/_headers instead.
+const isStaticExport = process.env.STATIC_DATA === "1";
+
 const nextConfig: NextConfig = {
-  // `standalone` serves the self-hosted/Node runtime path (bun run build/start).
-  // OpenNext's Cloudflare build needs the regular .next output, so it is dropped
-  // when building for Workers (cf:* scripts set NEXT_OUTPUT=cloudflare).
-  output: process.env.NEXT_OUTPUT === "cloudflare" ? undefined : "standalone",
+  // Static export cannot declare redirects/headers in the Next config
+  // (unsupported with output: "export"); gated branches below return [].
+  // Three output modes:
+  //  - "standalone": self-hosted/Node runtime (bun run build/start).
+  //  - undefined: OpenNext's Cloudflare build needs the regular .next output
+  //    (cf:* scripts set NEXT_OUTPUT=cloudflare).
+  //  - "export": fully static site (bun run static:build sets STATIC_DATA=1;
+  //    data comes from the build-time SQLite snapshot via lib/d1/client.ts).
+  //    Redirects/headers are not supported under export, so the static build
+  //    carries them via public/_redirects and public/_headers instead.
+  output:
+    process.env.NEXT_OUTPUT === "cloudflare"
+      ? undefined
+      : process.env.STATIC_DATA === "1"
+        ? "export"
+        : "standalone",
   typescript: {
     // Build type errors now fail the build. `tsc --noEmit` is clean, so the
     // gate costs nothing; keep it on so regressions cannot ship silently.
@@ -59,6 +76,7 @@ const nextConfig: NextConfig = {
   // /admin - those stay no-store. Static assets under /_next and /logos keep
   // Next's own immutable handling.
   async redirects() {
+    if (isStaticExport) return [];
     return [
       {
         source: "/categories",
@@ -83,6 +101,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async headers() {
+    if (isStaticExport) return [];
     return [
       {
         // Global defense-in-depth security headers applied to all routes

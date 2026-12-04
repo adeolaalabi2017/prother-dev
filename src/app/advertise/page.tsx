@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import {
   ArrowUpRight,
   BookOpen,
@@ -19,16 +18,13 @@ import { shadowAdvertiseStats } from "@/lib/data";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/advertise" },
-  // Hidden while monetization is paused (page notFounds): keep crawlers out
-  // regardless of the served status code.
-  robots: { index: false, follow: false },
   title: "Advertise on Prother",
   description:
     "Put your product in front of the builders, founders, and early adopters who search, compare, and save AI tools every day. Clearly-labeled placements, one sponsor per slot.",
 };
 
 async function getStats() {
-  // Convex-only (advertise cutover): pitch stats, zeros on failure.
+  // Pitch stats, zeros on failure.
   try {
     const res = await shadowAdvertiseStats(createServerConvexClient()!);
     return { ...res, categories: CATEGORIES.length };
@@ -110,9 +106,6 @@ const FLOAT_TILES = [
 ];
 
 export default async function AdvertisePage() {
-  // Monetization paused (see pause-monitization.md): the pitch page stays in
-  // the tree so it can return with one revert, but it is not routable.
-  notFound();
   const stats = await getStats();
   const statCards = [
     { label: "TOOLS LISTED", value: stats.tools > 0 ? `${stats.tools}` : "-" },

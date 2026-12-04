@@ -1,0 +1,14 @@
+# Cloudflare Pages redirects (the static-export port of the retired
+# next.config.ts redirects()). Query strings are forwarded automatically.
+# Legacy runtime surfaces retired with the static export get honest targets:
+/categories            /tools            301
+/search                /tools            301
+/sitemap_index.xml     /sitemap.xml      301
+/api/og                /og/site.png      301
+/api/badge/*           /badges/:splat.svg 301
+/api/rss               /rss.xml          301
+/submit                /about            301
+/forums                /journal          301
+/forums/*              /journal          301
+/profile               /                 301
+/admin                 /                 301

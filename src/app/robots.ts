@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
 
-/** robots.txt — metadata route (not a page). */
+/** robots.txt — metadata route (not a page). Static route: force-static keeps
+ * it compatible with output: "export" (and it is static on Workers too). */
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
   const disallowList = [
-    "/admin", // console shell (also noindexed)
-    "/api/admin",
-    "/api/editor",
+    "/admin", // legacy route, redirected home
     // Test/QA fixtures must never be indexed. vorflux-test-2 is a
     // seeded placeholder row that is still "live" in the database;
     // it is excluded from the sitemap (see sitemap.ts) and blocked
