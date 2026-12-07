@@ -13,8 +13,9 @@ until the static branch merges and the cutover completes.
 `bun run static:build` produces a fully static site in `out/`:
 
 1. `scripts/build-static-data.ts` exports prod D1 (`wrangler d1 export
-   prother --remote`, cached at `db/static-d1.sql`, pass `--refresh` to
-   re-export) into `db/static.db`, and emits the client catalog
+   prother --remote` into `db/static-d1.sql`, which is gitignored: prod
+   dumps hold live credentials and must never be committed; pass
+   `--refresh` to re-export) into `db/static.db`, and emits the client catalog
    `public/data/index.json` (tools, categories, posts, trending) plus
    `public/data/site.json` (CMS settings + stats).
 2. `scripts/build-og-images.ts`, `scripts/build-badges.ts` and

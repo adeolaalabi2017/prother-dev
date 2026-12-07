@@ -3,8 +3,9 @@
  *
  * Stages:
  *  1. `wrangler d1 export prother --remote` -> db/static-d1.sql (skipped when
- *     the dump exists and --refresh is not passed; the dump is committed to
- *     CI as a cache, deploy workflows pass --refresh for a fresh snapshot).
+ *     the dump exists and --refresh is not passed; the dump is gitignored
+ *     because prod dumps hold live credentials - deploy workflows always
+ *     export fresh).
  *  2. Load the dump into db/static.db (better-sqlite3). src/lib/d1/client.ts
  *     binds this file when STATIC_DATA=1 so the whole drizzle read layer
  *     serves pages unchanged during `next build`.

@@ -95,3 +95,7 @@ Caddyfile
 
 # Local-only wrangler variants (e.g. remote-D1 preview)
 wrangler.*.local.jsonc
+
+# Prod D1 dumps and snapshots hold live credentials - never commit them
+# (GitHub push protection blocked the first attempt: OAuth tokens in the dump).
+db/static-d1.sql
