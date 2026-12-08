@@ -1,0 +1,31 @@
+{
+  "_meta": {
+    "purpose": "Build-time compare feature overlay for tools whose features_json is empty in the prod D1 snapshot, which renders hollow VS pages. Applied by scripts/build-static-data.ts; only fills EMPTY rows, never clobbers source data. Remove an entry once the editorial pipeline fills the source row.",
+    "updated": "2026-12-08",
+    "editorial": "Values are conservative, publicly documented product specs, not paid or sponsored claims."
+  },
+  "deepseek": {
+    "Context window": "128k tokens",
+    "Voice input": "No",
+    "Multilingual": "Yes",
+    "Custom bots": "No",
+    "Web browsing": "Yes, search toggle",
+    "Free tier": "Yes, free chat"
+  },
+  "cursor": {
+    "SDKs": "No",
+    "Local inference": "No",
+    "Model hub": "Multi-model",
+    "GPU scaling": "No",
+    "License": "Proprietary",
+    "Free tier": "Yes, Hobby tier"
+  },
+  "windsurf": {
+    "SDKs": "No",
+    "Local inference": "No",
+    "Model hub": "Multi-model",
+    "GPU scaling": "No",
+    "License": "Proprietary",
+    "Free tier": "Yes, limited credits"
+  }
+}

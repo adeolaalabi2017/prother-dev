@@ -156,6 +156,65 @@ async function getMatrix(
   return null;
 }
 
+/** Longest SERP description worth shipping; Google truncates beyond this. */
+const META_DESC_MAX = 158;
+
+/** Truncates to max by dropping the trailing incomplete sentence. */
+function truncateSentences(s: string, max: number): string {
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max);
+  const lastPeriod = cut.lastIndexOf(". ");
+  return lastPeriod > 40 ? cut.slice(0, lastPeriod + 1) : cut.trimEnd();
+}
+
+/**
+ * Builds the "X vs Y" SERP description from the tools' real data: an honest
+ * pricing line plus up to two genuinely differing feature values from the
+ * category matrix. Data-driven so every VS page ships a unique snippet
+ * instead of the shared generic one, and the snippet never claims a spec
+ * the page does not show. No em/en-dashes (AGENTS.md).
+ */
+function vsMetaDescription(
+  a: { name: string; pricing: { model: string; price: string | null } },
+  b: { name: string; pricing: { model: string; price: string | null } },
+  matrix: CompareMatrix | null,
+): string {
+  const label = (m: string) => PRICING_LABEL[m] ?? m;
+  const partOf = (t: { pricing: { model: string; price: string | null } }) => {
+    const l = label(t.pricing.model);
+    return t.pricing.price ? `${l} (${t.pricing.price})` : l;
+  };
+  const sameModelSamePrice =
+    a.pricing.model === b.pricing.model &&
+    (a.pricing.price ?? "") === (b.pricing.price ?? "");
+  const pricingLine = sameModelSamePrice
+    ? partOf(a) === label(a.pricing.model)
+      ? `both ${label(a.pricing.model)}`
+      : `both ${partOf(a)}`
+    : `${partOf(a)} vs ${partOf(b)}`;
+
+  const diffPhrases: string[] = [];
+  if (matrix && matrix.tools.length >= 2) {
+    const [fa, fb] = matrix.tools;
+    const norm = (v: string | undefined) => (v ?? "").trim().toLowerCase();
+    for (const axis of matrix.category.features) {
+      if (diffPhrases.length >= 2) break;
+      const va = fa.features[axis];
+      const vb = fb.features[axis];
+      if (!va || !vb || norm(va) === norm(vb)) continue;
+      diffPhrases.push(`${axis}: ${va} vs ${vb}.`);
+    }
+  }
+
+  const lead = `${a.name} vs ${b.name}: ${pricingLine}.`;
+  const close = "Honest side-by-side specs, no paid placement.";
+  for (let keep = diffPhrases.length; keep >= 0; keep--) {
+    const s = [lead, ...diffPhrases.slice(0, keep), close].join(" ");
+    if (s.length <= META_DESC_MAX + 2) return s;
+  }
+  return truncateSentences(`${lead} ${close}`, META_DESC_MAX);
+}
+
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { category } = await params;
 
@@ -177,7 +236,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
     const canonicalPair = [slugA, slugB].sort().join("-vs-");
     const title = `${res.a.name} vs ${res.b.name}: Side-by-Side Comparison | Prother`;
-    const description = `Compare ${res.a.name} vs ${res.b.name} side by side: pricing, community ratings, features, and honest specs.`;
+    const metaMatrix = await getMatrix(res.a.category.slug, [slugA, slugB]);
+    const description = vsMetaDescription(res.a, res.b, metaMatrix);
 
     return {
       title,
@@ -276,7 +336,7 @@ export default async function CompareCategoryPage({ params }: Params) {
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: `${toolA.name} vs ${toolB.name}: Side-by-Side Comparison`,
-      description: `Compare ${toolA.name} vs ${toolB.name} side by side: pricing, community ratings, features, and honest specs.`,
+      description: vsMetaDescription(toolA, toolB, initialMatrix),
       url: `${siteBase}/compare/${slugA}-vs-${slugB}`,
     };
 

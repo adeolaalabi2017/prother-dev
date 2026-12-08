@@ -16,7 +16,7 @@
  * pre-render 900 empty pages and ship them to prod.
  */
 import { execSync } from "node:child_process";
-import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = process.cwd();
@@ -63,6 +63,41 @@ for (const [k, min] of [
     console.error(`[static-data] FATAL: ${k} count is ${counts[k]} - snapshot is empty or partial`);
     process.exit(1);
   }
+}
+
+// ── 2b. Compare feature overlay ──────────────────────────────────────────
+// Several high-traffic tools ship an empty features_json in prod D1 (the
+// editorial pipeline has not filled the row), which pre-renders hollow
+// /compare VS pages: mostly "-" cells that Google reads as thin content.
+// db/compare-features.json fills those rows with verified specs at build
+// time. It only patches EMPTY feature rows, so it can never clobber real
+// editorial data; drop an overlay entry once the source row has features.
+const OVERLAY = path.join(ROOT, "db", "compare-features.json");
+if (existsSync(OVERLAY)) {
+  const overlay = JSON.parse(
+    readFileSync(OVERLAY, "utf8"),
+  ) as Record<string, Record<string, string>>;
+  let patched = 0;
+  for (const [slug, features] of Object.entries(overlay)) {
+    if (slug.startsWith("_") || !features || Object.keys(features).length === 0) continue;
+    const row = db
+      .prepare("SELECT features_json FROM tools WHERE slug = ?")
+      .get(slug) as { features_json: string | null } | undefined;
+    if (!row) continue;
+    let existing: Record<string, unknown> = {};
+    try {
+      existing = JSON.parse(row.features_json || "{}");
+    } catch {
+      existing = {};
+    }
+    if (Object.keys(existing).length > 0) continue;
+    db.prepare("UPDATE tools SET features_json = ? WHERE slug = ?").run(
+      JSON.stringify(features),
+      slug,
+    );
+    patched++;
+  }
+  console.log(`[static-data] compare-features overlay patched ${patched} tool(s)`);
 }
 
 // ── 3. Client search/directory index (public/data/index.json) ───────────
