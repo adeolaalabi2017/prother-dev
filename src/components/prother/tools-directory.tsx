@@ -122,6 +122,16 @@ export function ToolsDirectory({
   // Progressive reveal: how many of the matching rows are on screen.
   const [visible, setVisible] = useState(PAGE_LIMIT);
 
+  // Every filter change resets the reveal window. Adjusted during render
+  // (the React-recommended "adjust state when a prop changes" pattern) so
+  // no effect body calls setState. The key also drives the URL mirror below.
+  const filterKey = `${query}|${category}|${tag}|${pricing}|${sort}`;
+  const [prevFilterKey, setPrevFilterKey] = useState(filterKey);
+  if (filterKey !== prevFilterKey) {
+    setPrevFilterKey(filterKey);
+    setVisible(PAGE_LIMIT);
+  }
+
   // The baked catalog is the whole data source: one lazy fetch per session.
   useEffect(() => {
     let alive = true;
@@ -137,10 +147,9 @@ export function ToolsDirectory({
     };
   }, []);
 
-  // Every filter change resets the reveal window and mirrors the full scope
-  // into the URL so /tools?category=…&tag=…&sort=… stays shareable.
+  // Mirror the full filter scope into the URL so
+  // /tools?category=...&tag=...&sort=... stays shareable.
   useEffect(() => {
-    setVisible(PAGE_LIMIT);
     const q = query.trim();
     const url = new URLSearchParams();
     if (q) url.set("q", q);
