@@ -7,6 +7,7 @@ import { and, asc, desc, eq, gte, inArray, ne, or, sql } from "drizzle-orm";
 import { getD1 } from "./client";
 import { parseArr } from "./queries2";
 import { d1LiveCountsByCategory } from "./queries";
+import compareFeatureOverlay from "../../../db/compare-features.json";
 import {
   bookmarks,
   categories,
@@ -780,6 +781,29 @@ export async function d1ForumThread(slug: string, voterKey?: string) {
 }
 
 // ── Compare matrix + categories ──
+
+/**
+ * Build-time compare feature overlay (db/compare-features.json, shared with
+ * scripts/build-static-data.ts): fills EMPTY feature rows for tools the
+ * editorial pipeline has not filled, so /compare VS pages ship real spec
+ * tables on every data path (Workers reads prod D1 live; the static export
+ * patches the snapshot at build time). Only empty objects are patched:
+ * real editorial data is never clobbered. Remove an entry once the source
+ * row carries features.
+ */
+const FEATURE_OVERLAY = compareFeatureOverlay as Record<
+  string,
+  Record<string, string>
+>;
+function applyFeatureOverlay(
+  slug: string,
+  features: Record<string, string>,
+): Record<string, string> {
+  if (features && Object.keys(features).length > 0) return features;
+  const patch = FEATURE_OVERLAY[slug];
+  return patch && Object.keys(patch).length > 0 ? { ...patch } : features;
+}
+
 export async function d1CompareCategories() {
   const db = await getD1();
   if (!db) return null;
@@ -847,7 +871,7 @@ export async function d1CompareMatrix(categorySlug: string, selectedSlugs: strin
         tags: parseArr(t.tagsJson).slice(0, 5),
         rating: stats.aggregate,
         reviewCount: stats.count,
-        features: parseObj(t.featuresJson),
+        features: applyFeatureOverlay(t.slug, parseObj(t.featuresJson)),
       };
     }),
   );
