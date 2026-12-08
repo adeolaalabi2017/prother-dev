@@ -19,6 +19,7 @@ import { ToolDetailActions } from "@/components/prother/tool-detail-actions";
 import { ToolInstallBox } from "@/components/prother/tool-install-box";
 import { ToolReviewsStatic } from "@/components/prother/tool-reviews-static";
 import { ToolBadgeEmbed } from "@/components/prother/tool-badge-embed";
+import { AdsenseSlot } from "@/components/prother/adsense-slot";
 import { createServerConvexClient } from "@/lib/convex";
 import { shadowToolPageData } from "@/lib/data";
 import { ToolLogo } from "@/components/prother/tool-logo";
@@ -1114,6 +1115,10 @@ export default async function ToolPage({ params }: Params) {
                 <ToolBadgeEmbed slug={tool.slug} name={name} />
               </div>
             </details>
+
+            {/* Third-party ad rail: labeled box at the very end of the
+                Details rail, far below and apart from ranked content. */}
+            <AdsenseSlot format="rail" className="mt-6" />
           </aside>
         </div>
 
@@ -1173,6 +1178,10 @@ export default async function ToolPage({ params }: Params) {
             </div>
           </section>
         )}
+
+        {/* Third-party ad banner: below every content section, visually
+            separate from the ranked "More in category" shelf above. */}
+        <AdsenseSlot format="banner" className="mt-12" />
 
         <p className="mt-10">
           <Link

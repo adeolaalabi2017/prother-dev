@@ -49,7 +49,7 @@ export const DEFAULT_PAGES: Record<StaticPageKey, StaticPageCopy> = {
   "page.privacy": {
     kicker: "Legal",
     title: "Privacy Policy",
-    updated: "Last updated: September 25, 2026",
+    updated: "Last updated: December 8, 2026",
     intro: `Prother is a directory for discovering AI tools. This policy explains what data we collect, why, and the choices you have. Questions: ${CONTACT}.`,
     sections: [
       {
@@ -66,7 +66,7 @@ export const DEFAULT_PAGES: Record<StaticPageKey, StaticPageCopy> = {
       },
       {
         h: "Advertising",
-        p: "Sponsored placements are sold directly and always labeled. We use no third-party advertising trackers, and we never sell personal data.",
+        p: "Sponsored placements are sold directly and always labeled, and paid placements never sit inside rankings, showdowns, or Editor's Picks. We may also show ads from third-party ad vendors, including Google AdSense. Those vendors may use cookies or similar identifiers to serve ads, including personalized ads based on your visits to this and other sites. You can turn off personalized ads in Google Ads Settings (https://adssettings.google.com) and read how advertising cookies work in Google's advertising policies (https://policies.google.com/technologies/ads). We never sell personal data.",
       },
       {
         h: "Data storage and sharing",

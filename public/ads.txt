@@ -1,0 +1,6 @@
+# ads.txt (Authorized Digital Sellers) for prother.dev
+# Placeholder only: Prother has no approved AdSense publisher account yet, so
+# every record stays commented out (shipping an invalid ads.txt can hurt an
+# already-approved site). Once the AdSense account is approved, replace
+# pub-XXXXXXXXXXXXXXXX below with your publisher ID and uncomment the record:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0

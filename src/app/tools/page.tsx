@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ToolsDirectory } from "@/components/prother/tools-directory";
+import { AdsenseSlot } from "@/components/prother/adsense-slot";
 import type { DirectoryRow } from "@/lib/directory-types";
 import { createServerConvexClient } from "@/lib/convex";
 import { shadowToolsDirectory } from "@/lib/data";
@@ -93,6 +94,9 @@ export default async function ToolsPage() {
         dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
       <ToolsDirectory initialRows={initial.rows} initialTotal={initial.total} />
+      {/* Third-party ad banner: after the full ranked directory, never
+          interleaved with listings. */}
+      <AdsenseSlot format="banner" className="mx-auto mt-2 max-w-5xl px-4 sm:px-6" />
     </div>
   );
 }
