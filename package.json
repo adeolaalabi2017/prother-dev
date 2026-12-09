@@ -13,7 +13,7 @@
     "static:build": "bun run scripts/build-static-data.ts && bun run scripts/build-og-images.ts && bun run scripts/build-badges.ts && bun run scripts/build-rss.ts && STATIC_DATA=1 NEXT_PUBLIC_SITE_URL=https://prother.dev next build",
     "static:images": "bun run scripts/build-og-images.ts && bun run scripts/build-badges.ts && bun run scripts/build-rss.ts",
     "typecheck": "tsc --noEmit",
-    "cf:build": "NEXT_OUTPUT=cloudflare opennextjs-cloudflare build",
+    "cf:build": "NEXT_OUTPUT=cloudflare NEXT_PUBLIC_SITE_URL=https://prother.dev opennextjs-cloudflare build",
     "cf:preview": "bun run cf:build && opennextjs-cloudflare preview",
     "cf:deploy": "bun run cf:build && opennextjs-cloudflare deploy",
     "cf:typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",

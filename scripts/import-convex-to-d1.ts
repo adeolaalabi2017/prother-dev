@@ -61,8 +61,13 @@ function insert(table: string, cols: string[], rows: string[][]) {
  * may still say "live". A tool already removed in D1 keeps that status; every
  * other column still syncs. To restore one, change its status in D1.
  */
-function upsertTools(cols: string[], rows: string[][]) {
-  const set = cols
+// D1-authoritative listings: rows corrected directly in prod D1 from verified
+// vendor sources while the Convex prod copy still holds the old (wrong) data.
+// The resync skips them so it cannot revert the corrections; drop a slug from
+// this list once its Convex row has been patched to match.
+const D1_AUTHORITATIVE_SLUGS = new Set(["clef-flash", "mai-transcribe-2-streaming"]);
+
+function upsertTools(cols: string[], rows: string[][]) {  const set = cols
     .filter((c) => c !== "id")
     .map((c) =>
       c === "status"
@@ -71,6 +76,10 @@ function upsertTools(cols: string[], rows: string[][]) {
     )
     .join(", ");
   for (const r of rows) {
+    // A D1-authoritative row keeps its current D1 state: skipping the upsert
+    // (rather than selective columns) also protects category_id and status.
+    const slug = r[1];
+    if (typeof slug === "string" && D1_AUTHORITATIVE_SLUGS.has(slug)) continue;
     out.push(
       `INSERT INTO tools (${cols.join(", ")}) VALUES (${r.join(", ")}) ON CONFLICT(id) DO UPDATE SET ${set};`,
     );
