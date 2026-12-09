@@ -27,5 +27,37 @@
     "GPU scaling": "No",
     "License": "Proprietary",
     "Free tier": "Yes, limited credits"
+  },
+  "haiku-5-5": {
+    "Context Window": "Undisclosed (tiered pricing above 100K tokens)",
+    "Parameters": "Undisclosed",
+    "Modality": "Text, image, vision input",
+    "Licensing": "Proprietary (API)",
+    "API Availability": "Anthropic API, Amazon Bedrock",
+    "Local Deployment": "No"
+  },
+  "kimi-k3-1-pro": {
+    "Context Window": "Multi-million token context",
+    "Parameters": "Undisclosed (MoE)",
+    "Modality": "Text, code",
+    "Licensing": "Open weights (announced)",
+    "API Availability": "Kimi platform API",
+    "Local Deployment": "Weights planned for public release"
+  },
+  "deepseek-v4-1-flash": {
+    "Context Window": "Undisclosed",
+    "Parameters": "Undisclosed (MoE)",
+    "Modality": "Text, code; API web search and fetch",
+    "Licensing": "Open weights",
+    "API Availability": "DeepSeek API",
+    "Local Deployment": "Weights on Hugging Face"
+  },
+  "minimax-m3-1-flash": {
+    "Context Window": "Undisclosed",
+    "Parameters": "Undisclosed (MoE)",
+    "Modality": "Multimodal input",
+    "Licensing": "Open weights",
+    "API Availability": "MiniMax API platform",
+    "Local Deployment": "Weights on Hugging Face"
   }
 }
