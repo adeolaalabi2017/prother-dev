@@ -42,11 +42,21 @@ jobs:
         run: bun test
 
       - name: Production build
-        run: bun run build
+        # The build pre-renders from a data source; without one CI dies with
+        # D1_ERROR no such table (fresh checkout has no local bindings and no
+        # snapshot, and NEXT_PUBLIC_CONVEX_URL is not set here). Same recipe
+        # as static-deploy: fresh D1 export -> db/static.db -> STATIC_DATA=1.
+        run: |
+          bunx wrangler d1 export prother --remote --output db/static-d1.sql
+          bun run scripts/build-static-data.ts
+          STATIC_DATA=1 bun run build
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Soft-404 HTTP regression
         run: |
-          PORT=3100 NODE_ENV=production bun .next/standalone/server.js > /tmp/prother-server.log 2>&1 &
+          PORT=3100 NODE_ENV=production STATIC_DATA=1 bun .next/standalone/server.js > /tmp/prother-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
@@ -93,7 +103,12 @@ jobs:
       - name: Build and deploy to Cloudflare Workers
         # NEXT_PUBLIC_* bake into client JS at build time; runtime secrets
         # (ADMIN_KEY, NEXTAUTH_*, RESEND_*, GOOGLE_*) live in wrangler secrets.
+        # STATIC_DATA=1 pre-renders from the D1 snapshot instead of an empty
+        # local binding; the deployed Worker still reads prod D1 at request time.
         run: |
+          bunx wrangler d1 export prother --remote --output db/static-d1.sql
+          bun run scripts/build-static-data.ts
+          STATIC_DATA=1 \
           NEXT_OUTPUT=cloudflare \
           NEXT_PUBLIC_CONVEX_URL='${{ secrets.NEXT_PUBLIC_CONVEX_URL }}' \
           NEXT_PUBLIC_SITE_URL='https://prother.dev' \
