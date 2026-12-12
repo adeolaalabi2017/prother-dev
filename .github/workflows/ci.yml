@@ -46,6 +46,7 @@ jobs:
         # D1_ERROR no such table (fresh checkout has no local bindings and no
         # snapshot, and NEXT_PUBLIC_CONVEX_URL is not set here). Same recipe
         # as static-deploy: fresh D1 export -> db/static.db -> STATIC_DATA=1.
+        # STATIC_DATA=1 selects output: "export", so the artifacts land in out/.
         run: |
           bunx wrangler d1 export prother --remote --output db/static-d1.sql
           bun run scripts/build-static-data.ts
@@ -55,8 +56,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Soft-404 HTTP regression
+        # The export has no Node server; serve out/ statically. The test's
+        # assertions (200 + H1 on /, 404 + not-found page on unknown slugs)
+        # match how the export's 404.html is served on misses.
         run: |
-          PORT=3100 NODE_ENV=production STATIC_DATA=1 bun .next/standalone/server.js > /tmp/prother-server.log 2>&1 &
+          bunx serve out -l 3100 > /tmp/prother-server.log 2>&1 &
           server_pid=$!
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
           for attempt in $(seq 1 30); do
