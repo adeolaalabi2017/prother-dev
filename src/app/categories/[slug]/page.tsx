@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, Compass, Scale, Star } from "lucide-react";
 import { clamp } from "@/lib/og";
 import { blurbFor } from "@/lib/category-blurbs";
+import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
 import { cn } from "@/lib/utils";
 import { Breadcrumbs } from "@/lib/breadcrumbs";
 import { createServerConvexClient } from "@/lib/convex";
@@ -204,11 +205,28 @@ export default async function CategoryPage({ params }: Params) {
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                [tools[0], tools[1]],
-                ...(tools.length >= 3 ? [[tools[0], tools[2]]] : []),
-                ...(tools.length >= 4 ? [[tools[1], tools[2]]] : []),
-              ].map(([tA, tB]) => (
+              {(() => {
+                // Curated high-intent matchups first (same registry the
+                // sitemap and /compare hub use), then the ranked top-3
+                // pairs, deduplicated and capped.
+                const seen = new Set<string>();
+                const pairs: [typeof tools[0], typeof tools[0]][] = [];
+                const pushPair = (a?: typeof tools[0], b?: typeof tools[0]) => {
+                  if (!a || !b) return;
+                  const key = [a.slug, b.slug].sort().join("-vs-");
+                  if (seen.has(key)) return;
+                  seen.add(key);
+                  pairs.push([a, b]);
+                };
+                const bySlug = new Map(tools.map((t) => [t.slug, t]));
+                for (const s of POPULAR_SHOWDOWNS) {
+                  if (s.categorySlug !== category.slug) continue;
+                  pushPair(bySlug.get(s.toolA), bySlug.get(s.toolB));
+                }
+                pushPair(tools[0], tools[1]);
+                pushPair(tools[0], tools[2]);
+                pushPair(tools[1], tools[2]);
+                return pairs.slice(0, 6).map(([tA, tB]) => (
                 <Link
                   key={`${tA.slug}-vs-${tB.slug}`}
                   href={`/compare/${tA.slug}-vs-${tB.slug}`}
@@ -247,7 +265,8 @@ export default async function CategoryPage({ params }: Params) {
                     aria-hidden
                   />
                 </Link>
-              ))}
+              ));
+              })()}
             </div>
           </section>
         )}

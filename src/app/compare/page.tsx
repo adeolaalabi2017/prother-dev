@@ -119,6 +119,38 @@ export default async function ComparePage() {
           </nav>
         )}
 
+        {/* How the comparisons are built: honest data provenance */}
+        <section
+          aria-label="How these comparisons are built"
+          className="mt-14 max-w-3xl border-t border-white/10 pt-10"
+        >
+          <h2 className="text-xl font-semibold tracking-tight text-white sm:text-2xl">
+            How these comparisons are built
+          </h2>
+          <div className="mt-4 space-y-4 text-[15px] leading-relaxed text-white/70">
+            <p>
+              Every tool in a comparison comes from the Prother directory, where
+              pricing is checked against the provider rather than copied from
+              marketing pages, and feature claims are tied to the tool's
+              verified listing. When a listing carries a Verified badge, it
+              means the maker confirmed the details themselves.
+            </p>
+            <p>
+              The tables hold no paid placement: ranking comes from community
+              signals such as pins, editor picks, and ratings, not from anyone's
+              budget. If two tools tie on the facts, the page says so instead of
+              inventing a winner.
+            </p>
+            <p>
+              Data freshness follows the directory: pricing strings carry the
+              date they were last checked on each tool's page, and the
+              comparison matrix re-reads those listings on every build. When a
+              provider changes its plan, the listing (and every table built on
+              it) updates at the next refresh rather than silently drifting.
+            </p>
+          </div>
+        </section>
+
         {/* Popular Head-to-Head Showdowns */}
         <section aria-label="Popular Head-to-Head Showdowns" className="mt-14">
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">

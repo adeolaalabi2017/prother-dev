@@ -190,4 +190,64 @@ export const POPULAR_SHOWDOWNS: ShowdownItem[] = [
     categorySlug: "generative-content",
     categoryName: "Generative Content Creation",
   },
+  // December 2026 additions: high-intent pairs that were already live
+  // (prerendered via recorded comparisons/category top-3) but missing from
+  // the sitemap, which only listed curated showdowns. slugs use the same
+  // sorted-pair ordering generateStaticParams canonicalizes.
+  {
+    slug: "deepseek-harness-vs-lm-studio",
+    toolA: "deepseek-harness",
+    toolB: "lm-studio",
+    title: "DeepSeek Harness vs LM Studio",
+    categorySlug: "dev-platforms",
+    categoryName: "Developer Frameworks & Infrastructure",
+  },
+  {
+    slug: "amazon-rekognition-vs-google-cloud-vision",
+    toolA: "amazon-rekognition",
+    toolB: "google-cloud-vision",
+    title: "Amazon Rekognition vs Google Cloud Vision",
+    categorySlug: "computer-vision",
+    categoryName: "Computer Vision",
+  },
+  {
+    slug: "clarifai-vs-google-cloud-vision",
+    toolA: "clarifai",
+    toolB: "google-cloud-vision",
+    title: "Clarifai vs Google Cloud Vision",
+    categorySlug: "computer-vision",
+    categoryName: "Computer Vision",
+  },
+  {
+    slug: "atomic-bot-vs-n8n",
+    toolA: "atomic-bot",
+    toolB: "n8n",
+    title: "Atomic Bot vs n8n",
+    categorySlug: "automation",
+    categoryName: "Automation & Workflow Orchestration",
+  },
+  {
+    slug: "boat-vs-prized",
+    toolA: "boat",
+    toolB: "prized",
+    title: "boat vs Prized",
+    categorySlug: "dev-platforms",
+    categoryName: "Developer Frameworks & Infrastructure",
+  },
+  {
+    slug: "chatgpt-vs-open-webui",
+    toolA: "chatgpt",
+    toolB: "open-webui",
+    title: "ChatGPT vs Open WebUI",
+    categorySlug: "conversational-ai",
+    categoryName: "Conversational AI & Chatbots",
+  },
+  {
+    slug: "claude-opus-5-5-vs-haiku-5-5",
+    toolA: "claude-opus-5-5",
+    toolB: "haiku-5-5",
+    title: "Claude Opus 5.5 vs Claude Haiku 5.5",
+    categorySlug: "ai-models",
+    categoryName: "AI Models",
+  },
 ];

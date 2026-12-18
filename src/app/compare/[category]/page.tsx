@@ -16,6 +16,8 @@ import {
   shadowCompareView,
 } from "@/lib/data";
 import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
+import { showdownEditorialFor } from "@/lib/showdown-editorial";
+import { compareIntroFor } from "@/lib/compare-intros";
 import { cn } from "@/lib/utils";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 
@@ -300,6 +302,19 @@ export default async function CompareCategoryPage({ params }: Params) {
     const { a: toolA, b: toolB, popular } = viewRes;
     const targetCategory = toolA.category.slug;
     const initialMatrix = await getMatrix(targetCategory, [slugA, slugB]);
+    const editorial = showdownEditorialFor(slugA, slugB);
+    // Editorial prose is stored in canonical (sorted) order; the page may be
+    // opened at either ordering, so map the sides onto what is displayed.
+    const edFirst = editorial
+      ? toolA.slug === editorial.firstToolSlug
+        ? { name: toolA.name, slug: toolA.slug, wins: editorial.firstWins, choose: editorial.chooseFirst }
+        : { name: toolB.name, slug: toolB.slug, wins: editorial.firstWins, choose: editorial.chooseFirst }
+      : null;
+    const edSecond = editorial
+      ? toolA.slug === editorial.firstToolSlug
+        ? { name: toolB.name, slug: toolB.slug, wins: editorial.secondWins, choose: editorial.chooseSecond }
+        : { name: toolA.name, slug: toolA.slug, wins: editorial.secondWins, choose: editorial.chooseSecond }
+      : null;
     const siteBase = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
     const breadcrumbJsonLd = {
       "@context": "https://schema.org",
@@ -340,6 +355,18 @@ export default async function CompareCategoryPage({ params }: Params) {
       url: `${siteBase}/compare/${slugA}-vs-${slugB}`,
     };
 
+    const faqJsonLd = editorial
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: editorial.faq.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }
+      : null;
+
     return (
       <div className="bg-ink pb-20 text-white md:pb-12">
         <script
@@ -350,6 +377,12 @@ export default async function CompareCategoryPage({ params }: Params) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: safeJsonLd(webPageJsonLd) }}
         />
+        {faqJsonLd && (
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+          />
+        )}
         <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
           {/* Breadcrumb Navigation */}
           <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-white/50">
@@ -675,6 +708,130 @@ export default async function CompareCategoryPage({ params }: Params) {
             </div>
           </section>
 
+          {/* Editorial deepening: honest prose verdict for curated pairs */}
+          {editorial && edFirst && edSecond && (
+            <section
+              aria-label="Editorial verdict"
+              className="mt-16 space-y-8 border-t border-white/10 pt-10"
+            >
+              <div>
+                <h2 className="font-mono text-xs uppercase tracking-[0.25em] text-white/60">
+                  The Short Version
+                </h2>
+                <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/75">
+                  {editorial.verdict}
+                </p>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="space-y-4 rounded-lg border border-white/10 bg-white/[0.02] p-5 sm:p-6">
+                  <h3 className="text-lg font-semibold text-white">
+                    Where {edFirst.name} wins
+                  </h3>
+                  <p className="text-[15px] leading-relaxed text-white/70">
+                    {edFirst.wins}
+                  </p>
+                </div>
+                <div className="space-y-4 rounded-lg border border-white/10 bg-white/[0.02] p-5 sm:p-6">
+                  <h3 className="text-lg font-semibold text-white">
+                    Where {edSecond.name} wins
+                  </h3>
+                  <p className="text-[15px] leading-relaxed text-white/70">
+                    {edSecond.wins}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="rounded-lg border border-ember/25 bg-ember/[0.05] p-5 sm:p-6">
+                  <h3 className="text-base font-semibold text-ember">
+                    Choose {edFirst.name} if:
+                  </h3>
+                  <ul className="mt-3 space-y-2.5">
+                    {edFirst.choose.map((c) => (
+                      <li
+                        key={c}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-white/80"
+                      >
+                        <Check className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={`/tools/${edFirst.slug}`}
+                    className="mt-4 inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-white/60 transition-colors hover:text-ember"
+                  >
+                    Full {edFirst.name} review
+                    <ArrowUpRight className="size-3" aria-hidden />
+                  </Link>
+                </div>
+                <div className="rounded-lg border border-ember/25 bg-ember/[0.05] p-5 sm:p-6">
+                  <h3 className="text-base font-semibold text-ember">
+                    Choose {edSecond.name} if:
+                  </h3>
+                  <ul className="mt-3 space-y-2.5">
+                    {edSecond.choose.map((c) => (
+                      <li
+                        key={c}
+                        className="flex items-start gap-2.5 text-sm leading-relaxed text-white/80"
+                      >
+                        <Check className="mt-0.5 size-4 shrink-0 text-ember" aria-hidden />
+                        {c}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={`/tools/${edSecond.slug}`}
+                    className="mt-4 inline-flex items-center gap-1 font-mono text-xs uppercase tracking-wider text-white/60 transition-colors hover:text-ember"
+                  >
+                    Full {edSecond.name} review
+                    <ArrowUpRight className="size-3" aria-hidden />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <h3 className="text-lg font-semibold text-white">
+                  Frequently asked questions
+                </h3>
+                <div className="divide-y divide-white/10 rounded-lg border border-white/10 bg-white/[0.02]">
+                  {editorial.faq.map((f) => (
+                    <details key={f.q} className="group px-5 py-4">
+                      <summary className="cursor-pointer list-none text-sm font-semibold text-white/90 transition-colors group-hover:text-ember">
+                        {f.q}
+                      </summary>
+                      <p className="mt-2 text-[14px] leading-relaxed text-white/70">
+                        {f.a}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+
+              {editorial.related.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-white/45">
+                    Related comparisons:
+                  </span>
+                  {editorial.related.map((slug) => (
+                    <Link
+                      key={slug}
+                      href={`/compare/${slug}`}
+                      className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-white/75 transition-colors hover:border-ember/40 hover:text-ember"
+                    >
+                      {slug.replace(/-vs-/g, " vs ").replace(/-/g, " ")}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <p className="max-w-3xl border-t border-white/5 pt-4 text-[12px] leading-relaxed text-white/40">
+                {editorial.note}
+              </p>
+            </section>
+          )}
+
           {/* Popular Comparisons */}
           {popular.length > 0 && (
             <section aria-label="Popular Comparisons" className="mt-16 space-y-4 border-t border-white/10 pt-10">
@@ -776,6 +933,9 @@ export default async function CompareCategoryPage({ params }: Params) {
     ],
   };
 
+  const intro = compareIntroFor(cat.slug);
+  const curated = POPULAR_SHOWDOWNS.filter((s) => s.categorySlug === cat.slug);
+
   return (
     <div className="bg-ink pb-16 text-white md:pb-0">
       <script
@@ -808,6 +968,58 @@ export default async function CompareCategoryPage({ params }: Params) {
             preselected.
           </p>
         </header>
+
+        {/* Category-specific editorial intro (honest, listing-grounded) */}
+        {intro && (
+          <div className="mt-8 max-w-3xl space-y-4">
+            {intro.intro.map((p) => (
+              <p
+                key={p.slice(0, 24)}
+                className="text-[15px] leading-relaxed text-white/70"
+              >
+                {p}
+              </p>
+            ))}
+            {intro.axes.length > 0 && (
+              <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                {intro.axes.map((a) => (
+                  <div
+                    key={a.label}
+                    className="rounded-lg border border-white/10 bg-white/[0.02] p-4"
+                  >
+                    <h2 className="text-sm font-semibold text-white">
+                      {a.label}
+                    </h2>
+                    <p className="mt-1.5 text-[13px] leading-relaxed text-white/60">
+                      {a.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Curated VS matchups in this category */}
+        {curated.length > 0 && (
+          <nav
+            aria-label={`Popular matchups in ${cat.name}`}
+            className="mt-10 flex flex-wrap items-center gap-2"
+          >
+            <span className="font-mono text-[11px] uppercase tracking-wider text-white/45">
+              Popular matchups:
+            </span>
+            {curated.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/compare/${s.slug}`}
+                className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-white/75 transition-colors hover:border-ember/40 hover:text-ember"
+              >
+                {s.title}
+              </Link>
+            ))}
+          </nav>
+        )}
 
         <div className="mt-10">
           <CompareMatrixView matrix={initialMatrix} />
