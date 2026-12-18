@@ -36,6 +36,14 @@ const nextConfig: NextConfig = {
     // gate costs nothing; keep it on so regressions cannot ship silently.
     ignoreBuildErrors: false,
   },
+  // The OpenNext/Cloudflare build pre-renders ~750 pages, each through a
+  // miniflare worker with the local D1 SQLite file. Concurrent build
+  // workers trip over it (workerd SQLITE_BUSY / SQLITE_BUSY_SNAPSHOT), so
+  // the Cloudflare build serializes static generation. The static export
+  // path is unaffected: it reads db/static.db through better-sqlite3 with
+  // no workerd in the loop, and Next's default worker count stands.
+  experimental:
+    process.env.NEXT_OUTPUT === "cloudflare" ? { cpus: 1 } : undefined,
   reactStrictMode: false,
   // The `convex` package ships a Node variant of its browser entry
   // (`index-node.js` → `simple_client-node.js`, which inlines the `ws`
