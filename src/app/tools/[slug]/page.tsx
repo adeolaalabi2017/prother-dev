@@ -190,10 +190,9 @@ const getConvexBundle = cache(
   // not an outage: it has no tools, so it stays a 404.
   async (slug: string): Promise<ConvexBundle | null> => {
     const client = createServerConvexClient();
-    if (!client) return null;
     const resolved = slug === "claude-haiku-5-5" ? "haiku-5-5" : slug;
     const res = await shadowToolPageData(client, resolved);
-    if ("error" in res) return null;
+    if (!res || "error" in res) return null;
     const isoOrNull = (v: string | null): Date | null =>
       v ? new Date(v) : null;
     return {

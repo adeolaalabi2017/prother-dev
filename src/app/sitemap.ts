@@ -83,6 +83,7 @@ function buildSitemap(
     threads: { slug: string; createdAt: Date; updatedAt: Date }[];
   },
 ): MetadataRoute.Sitemap {
+  const liveToolSlugs = new Set(data.tools.map((t) => t.slug));
   const statics: MetadataRoute.Sitemap = [
     {
       url: base,
@@ -109,11 +110,7 @@ function buildSitemap(
     })),
     // Popular pairwise "VS" comparisons
     ...POPULAR_SHOWDOWNS
-      .filter(
-        (s) =>
-          data.tools.some((t) => t.slug === s.toolA) &&
-          data.tools.some((t) => t.slug === s.toolB),
-      )
+      .filter((s) => liveToolSlugs.has(s.toolA) && liveToolSlugs.has(s.toolB))
       .map((s) => ({
         url: `${base}/compare/${s.slug}`,
         changeFrequency: "weekly" as const,

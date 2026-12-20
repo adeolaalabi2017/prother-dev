@@ -202,37 +202,3 @@ async function loadHomepage(): Promise<{
     tagCounts: Object.fromEntries(tagCounts),
   };
 }
-
-export async function d1CategoryDetail(slug: string) {
-  const db = await getD1();
-  if (!db) return null;
-  const cat = (
-    await db.select().from(categories).where(eq(categories.slug, slug)).limit(1)
-  )[0];
-  if (!cat) return { error: "category_not_found" as const };
-  const inCat = await db
-    .select()
-    .from(tools)
-    .where(and(eq(tools.status, "live"), eq(tools.categoryId, cat.id)))
-    .orderBy(desc(tools.createdAt));
-  return {
-    category: {
-      slug: cat.slug,
-      name: cat.name,
-      emoji: cat.emoji,
-      features: parseArr(cat.featuresJson),
-    },
-    tools: inCat.map((t) => ({
-      slug: t.slug,
-      name: t.name,
-      tagline: t.tagline,
-      logoEmoji: t.logoEmoji,
-      logoGradient: t.logoGradient,
-      logoUrl: t.logoUrl,
-      pricingModel: t.pricingModel,
-      startingPrice: t.startingPrice,
-      editorsPick: t.editorsPick === 1,
-      curated: t.curated === 1,
-    })),
-  };
-}

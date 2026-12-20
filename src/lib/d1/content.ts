@@ -122,7 +122,7 @@ export async function d1ToolPageData(slug: string) {
   const db = await getD1();
   if (!db) return null;
   const tool = (await db.select().from(tools).where(eq(tools.slug, slug)).limit(1))[0];
-  if (!tool) return { error: "not_found" as const };
+  if (!tool || tool.status !== "live") return { error: "not_found" as const };
   const [catRows, revRows, inCategory] = await Promise.all([
     db.select().from(categories),
     db
@@ -134,7 +134,8 @@ export async function d1ToolPageData(slug: string) {
   ]);
   if (catRows.length === 0) return null;
   const catById = new Map(catRows.map((c) => [c.id, c]));
-  const cat = catById.get(tool.categoryId)!;
+  const cat = catById.get(tool.categoryId);
+  if (!cat) return { error: "not_found" as const };
   const published = [...revRows].sort((a, b) => b.createdAt - a.createdAt);
   const stats = reviewAggregate(published.map((r) => ({ ease: r.ease, power: r.power, value: r.value })));
 
@@ -231,7 +232,8 @@ export async function d1ToolDetail(slug: string, viewerEmail?: string, viewerUse
   const catRows = await db.select().from(categories);
   if (catRows.length === 0) return null;
   const catById = new Map(catRows.map((c) => [c.id, c]));
-  const cat = catById.get(tool.categoryId)!;
+  const cat = catById.get(tool.categoryId);
+  if (!cat) return { error: "Tool not found" as const };
 
   const [inCategory, revRows, comRows, followsRows, claimRows, collRows] = await Promise.all([
     categoryNeighbours(db, tool.categoryId, tool.slug),

@@ -134,7 +134,6 @@ export async function shadowTrending(c: Client | null | undefined, window: "week
 }
 
 export async function shadowBlog(c: Client | null | undefined, limit: number, category: string | null) {
-  if (!c) return { posts: [] };
   try {
     const { d1BlogList } = await import("@/lib/d1/content");
     const d1 = await d1BlogList(limit, category);
@@ -142,6 +141,7 @@ export async function shadowBlog(c: Client | null | undefined, limit: number, ca
   } catch {
     // fall through to Convex
   }
+  if (!c) return { posts: [] };
   return c.query(api.posts.list, { limit, category: category ?? undefined });
 }
 
@@ -430,7 +430,7 @@ export async function shadowForumList(
   return c.query(api.forum.list, { topic, sort, voterKey });
 }
 
-export async function shadowAdminOverview(c: Client) { if (!c) return null as any;
+export async function shadowAdminOverview(c: Client | null | undefined) {
   // D1-first: the Convex overview went stale after the D1 cutover and loaded
   // ten whole tables per view. Audit trail stays in Convex (logAudit writes
   // there) via an indexed take(14).
@@ -438,15 +438,18 @@ export async function shadowAdminOverview(c: Client) { if (!c) return null as an
     const { d1AdminOverview } = await import("@/lib/d1/admin-overview");
     const d1 = await d1AdminOverview();
     if (d1) {
-      const audit = await c.query(api.admin.recentAudit, {}).catch((err: unknown) => {
-        console.error("[data] recentAudit failed:", err);
-        return [];
-      });
+      const audit = c
+        ? await c.query(api.admin.recentAudit, {}).catch((err: unknown) => {
+            console.error("[data] recentAudit failed:", err);
+            return [];
+          })
+        : [];
       return { ...d1, audit };
     }
   } catch (err) {
     console.error("[data] d1AdminOverview failed, falling back to Convex:", err);
   }
+  if (!c) return null as any;
   return c.query(api.admin.overview, {});
 }
 
@@ -470,7 +473,7 @@ export async function shadowAdminTools(
 
 // ── Phase 4 step 3 — community reads (dual-write verification + cutover) ──
 
-export async function shadowComments(c: Client, toolSlug: string) { if (!c) return null as any;
+export async function shadowComments(c: Client, toolSlug: string) {
   try {
     const { d1CommentsList } = await import("@/lib/d1/community");
     const d1 = await d1CommentsList(toolSlug);
@@ -479,6 +482,7 @@ export async function shadowComments(c: Client, toolSlug: string) { if (!c) retu
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.community.commentsList, { toolSlug });
 }
 
@@ -531,7 +535,7 @@ export async function shadowForumThread(
   return c.query(api.community.forumThread, { slug, voterKey });
 }
 
-export async function shadowBookmarks(c: Client, ownerKey: string) { if (!c) return null as any;
+export async function shadowBookmarks(c: Client, ownerKey: string) {
   try {
     const { d1BookmarksList } = await import("@/lib/d1/content");
     const d1 = await d1BookmarksList(ownerKey);
@@ -539,10 +543,11 @@ export async function shadowBookmarks(c: Client, ownerKey: string) { if (!c) ret
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.community.bookmarksList, { ownerKey });
 }
 
-export async function shadowFollows(c: Client, userEmail: string) { if (!c) return null as any;
+export async function shadowFollows(c: Client, userEmail: string) {
   try {
     const { d1FollowsList } = await import("@/lib/d1/content");
     const d1 = await d1FollowsList(userEmail);
@@ -550,10 +555,11 @@ export async function shadowFollows(c: Client, userEmail: string) { if (!c) retu
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.community.followsList, { userEmail });
 }
 
-export async function shadowCollectionsMine(c: Client, ownerEmail?: string) { if (!c) return null as any;
+export async function shadowCollectionsMine(c: Client, ownerEmail?: string) {
   try {
     const { d1CollectionsMine } = await import("@/lib/d1/community");
     const d1 = await d1CollectionsMine(ownerEmail);
@@ -561,6 +567,7 @@ export async function shadowCollectionsMine(c: Client, ownerEmail?: string) { if
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.community.collectionsMine, {
     ownerEmail,
   });
@@ -768,7 +775,7 @@ export async function shadowClaimLatest(
   return c.query(api.claims.claimLatest, { toolSlug, userEmail });
 }
 
-export async function shadowClaimById(c: Client, id: string) { if (!c) return null as any;
+export async function shadowClaimById(c: Client, id: string) {
   try {
     const { d1ClaimById } = await import("@/lib/d1/community");
     const d1 = await d1ClaimById(id);
@@ -776,6 +783,7 @@ export async function shadowClaimById(c: Client, id: string) { if (!c) return nu
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.claims.claimByIdQ, { id });
 }
 
@@ -1081,7 +1089,7 @@ export async function shadowBadgeTool(c: Client, slug: string) {
   return c.query(api.seo.badgeTool, { slug });
 }
 
-export async function convexPostBumpViews(c: Client, args: { slug: string }) { if (!c) return null as any;
+export async function convexPostBumpViews(c: Client, args: { slug: string }) {
   try {
     const { d1PostBumpViews } = await import("@/lib/d1/analytics");
     const d1 = await d1PostBumpViews(args.slug);
@@ -1089,12 +1097,13 @@ export async function convexPostBumpViews(c: Client, args: { slug: string }) { i
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.seo.postBumpViews, args);
 }
 
 // ── Phase 4 step 6 — admin console reads ──
 
-export async function shadowAdminCategories(c: Client) { if (!c) return null as any;
+export async function shadowAdminCategories(c: Client) {
   try {
     const { d1AdminCategories } = await import("@/lib/d1/admin");
     const d1 = await d1AdminCategories();
@@ -1102,10 +1111,11 @@ export async function shadowAdminCategories(c: Client) { if (!c) return null as 
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.categoriesTable, {});
 }
 
-export async function shadowAdminPosts(c: Client, status: string) { if (!c) return null as any;
+export async function shadowAdminPosts(c: Client, status: string) {
   try {
     const { d1AdminPosts } = await import("@/lib/d1/admin");
     const d1 = await d1AdminPosts(status);
@@ -1113,12 +1123,13 @@ export async function shadowAdminPosts(c: Client, status: string) { if (!c) retu
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.postsTable, { status });
 }
 export async function shadowAdminUsers(
   c: Client,
   args: { q: string; status: string; role: string; page?: number; size?: number },
-) { if (!c) return null as any;
+) {
   try {
     const { d1AdminUsers } = await import("@/lib/d1/moderation");
     const d1 = await d1AdminUsers(args);
@@ -1126,10 +1137,11 @@ export async function shadowAdminUsers(
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.usersTable, args);
 }
 
-export async function shadowAdminReports(c: Client, status: string) { if (!c) return null as any;
+export async function shadowAdminReports(c: Client, status: string) {
   try {
     const { d1AdminReports } = await import("@/lib/d1/moderation");
     const d1 = await d1AdminReports(status);
@@ -1137,10 +1149,11 @@ export async function shadowAdminReports(c: Client, status: string) { if (!c) re
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.reportsTable, { status });
 }
 
-export async function shadowAdminAds(c: Client) { if (!c) return null as any;
+export async function shadowAdminAds(c: Client) {
   try {
     const { d1AdminAds } = await import("@/lib/d1/admin");
     const d1 = await d1AdminAds();
@@ -1148,10 +1161,11 @@ export async function shadowAdminAds(c: Client) { if (!c) return null as any;
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.campaignsTable, {});
 }
 
-export async function shadowAdminIntegrations(c: Client) { if (!c) return null as any;
+export async function shadowAdminIntegrations(c: Client) {
   try {
     const { d1AdminIntegrations } = await import("@/lib/d1/admin");
     const d1 = await d1AdminIntegrations();
@@ -1159,6 +1173,7 @@ export async function shadowAdminIntegrations(c: Client) { if (!c) return null a
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.integrationsTable, {});
 }
 
@@ -1166,7 +1181,7 @@ export async function shadowAdminIntegrations(c: Client) { if (!c) return null a
  * Raw stored configJson for the sentinel merge (server-only — never sent
  * to clients; see convex/adminCrud.ts integrationRaw).
  */
-export async function shadowAdminIntegrationRaw(c: Client, key: string) { if (!c) return null as any;
+export async function shadowAdminIntegrationRaw(c: Client, key: string) {
   try {
     const { d1AdminIntegrationRaw } = await import("@/lib/d1/admin");
     const d1 = await d1AdminIntegrationRaw(key);
@@ -1174,10 +1189,11 @@ export async function shadowAdminIntegrationRaw(c: Client, key: string) { if (!c
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.integrationRaw, { key });
 }
 
-export async function shadowAdminSettings(c: Client) { if (!c) return null as any;
+export async function shadowAdminSettings(c: Client) {
   try {
     const { d1AdminSettings } = await import("@/lib/d1/admin");
     const d1 = await d1AdminSettings();
@@ -1185,6 +1201,7 @@ export async function shadowAdminSettings(c: Client) { if (!c) return null as an
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.settingsTable, {});
 }
 
@@ -1207,7 +1224,7 @@ export async function shadowSiteSetting(
 }
 
 /** Bulk curate every listing — admin-key enforced route-side. */
-export async function convexAdminMarkAllCurated(c: Client) { if (!c) return null as any;
+export async function convexAdminMarkAllCurated(c: Client) {
   try {
     const { d1MarkAllCurated } = await import("@/lib/d1/admin");
     const d1 = await d1MarkAllCurated();
@@ -1215,6 +1232,7 @@ export async function convexAdminMarkAllCurated(c: Client) { if (!c) return null
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.admin.markAllCurated, {});
 }
 
@@ -1263,7 +1281,7 @@ export async function convexToolCreate(
     features?: Record<string, string>;
     createdAt: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1ToolCreate } = await import("@/lib/d1/admin");
     const d1 = await d1ToolCreate(args);
@@ -1273,6 +1291,7 @@ export async function convexToolCreate(
     // same write against Convex and hiding a genuine slug conflict.
     if (e instanceof Error && (e.message === "slug_taken" || e.message === "category_not_found")) throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.toolCreate, args);
 }
 
@@ -1294,7 +1313,7 @@ export async function convexToolPatch(
     };
     nowMs: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1ToolPatch } = await import("@/lib/d1/admin");
     // The route builds the ORM-shaped patch 1:1 onto these fields
@@ -1307,10 +1326,11 @@ export async function convexToolPatch(
   }
   // The route's ORM-shaped patch maps 1:1 onto the mutation's data fields
   // (tagsPipe/categoryLegacyId/verifiedAt converted by the caller).
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.toolPatch, args as never);
 }
 
-export async function convexToolRemove(c: Client, args: { toolLegacyId: string }) { if (!c) return null as any;
+export async function convexToolRemove(c: Client, args: { toolLegacyId: string }) {
   try {
     const { d1ToolRemove } = await import("@/lib/d1/admin");
     const d1 = await d1ToolRemove(args.toolLegacyId);
@@ -1318,6 +1338,7 @@ export async function convexToolRemove(c: Client, args: { toolLegacyId: string }
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.toolRemove, args);
 }
 
@@ -1331,7 +1352,7 @@ export async function convexCategoryUpsert(
     sortOrder?: number;
     featuresPipe?: string;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1CategoryUpsert } = await import("@/lib/d1/admin");
     const d1 = await d1CategoryUpsert(args);
@@ -1339,10 +1360,11 @@ export async function convexCategoryUpsert(
   } catch (e) {
     if (e instanceof Error && e.message === "slug_taken") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.categoryUpsert, args);
 }
 
-export async function convexCategoryDelete(c: Client, args: { legacyId: string }) { if (!c) return null as any;
+export async function convexCategoryDelete(c: Client, args: { legacyId: string }) {
   try {
     const { d1CategoryDelete } = await import("@/lib/d1/admin");
     const d1 = await d1CategoryDelete(args.legacyId);
@@ -1352,6 +1374,7 @@ export async function convexCategoryDelete(c: Client, args: { legacyId: string }
     // rethrow rather than cascade into Convex.
     if (e instanceof Error && (e.message === "not_found" || e.message.startsWith("has_tools:"))) throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.categoryDelete, args);
 }
 
@@ -1378,7 +1401,7 @@ export async function convexPostCreate(
     createdAt: number;
     updatedAt: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1PostCreate } = await import("@/lib/d1/admin");
     const d1 = await d1PostCreate(args);
@@ -1386,6 +1409,7 @@ export async function convexPostCreate(
   } catch (e) {
     if (e instanceof Error && e.message === "slug_taken") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.postCreate, args);
 }
 
@@ -1396,7 +1420,7 @@ export async function convexPostPatch(
     data: Record<string, unknown>;
     coverUrl?: string | null;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1PostPatch } = await import("@/lib/d1/admin");
     const d1 = await d1PostPatch(args as unknown as Parameters<typeof d1PostPatch>[0]);
@@ -1404,10 +1428,11 @@ export async function convexPostPatch(
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.postPatch, args as never);
 }
 
-export async function convexPostDelete(c: Client, args: { postLegacyId: string }) { if (!c) return null as any;
+export async function convexPostDelete(c: Client, args: { postLegacyId: string }) {
   try {
     const { d1PostDelete } = await import("@/lib/d1/admin");
     const d1 = await d1PostDelete(args.postLegacyId);
@@ -1415,10 +1440,11 @@ export async function convexPostDelete(c: Client, args: { postLegacyId: string }
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.postDelete, args);
 }
 
-export async function shadowAdminUserDetail(c: Client, userId: string) { if (!c) return null as any;
+export async function shadowAdminUserDetail(c: Client, userId: string) {
   try {
     const { d1UserDetail } = await import("@/lib/d1/moderation");
     const d1 = await d1UserDetail(userId);
@@ -1426,13 +1452,14 @@ export async function shadowAdminUserDetail(c: Client, userId: string) { if (!c)
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.query(api.adminCrud.userDetail, { userId });
 }
 
 export async function shadowUserBanSweep(
   c: Client,
   args: { userLegacyId: string; hide: boolean },
-) { if (!c) return null as any;
+) {
   try {
     const { d1UserBanSweep } = await import("@/lib/d1/moderation");
     const d1 = await d1UserBanSweep(args);
@@ -1440,6 +1467,7 @@ export async function shadowUserBanSweep(
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.userBanSweep, args);
 }
 
@@ -1451,7 +1479,7 @@ export async function convexUserModerate(
     status?: string;
     image?: string | null;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1UserModerate } = await import("@/lib/d1/moderation");
     const d1 = await d1UserModerate(args);
@@ -1459,6 +1487,7 @@ export async function convexUserModerate(
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.userModerate, args);
 }
 
@@ -1471,7 +1500,7 @@ export async function convexReportResolve(
     hideTarget?: boolean;
     nowMs: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1ReportResolve } = await import("@/lib/d1/moderation");
     const d1 = await d1ReportResolve(args);
@@ -1479,6 +1508,7 @@ export async function convexReportResolve(
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.reportResolve, args);
 }
 
@@ -1504,7 +1534,7 @@ export async function convexCampaignCreate(
     createdAt: number;
     updatedAt: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1CampaignCreate } = await import("@/lib/d1/admin");
     const d1 = await d1CampaignCreate(args);
@@ -1512,6 +1542,7 @@ export async function convexCampaignCreate(
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.campaignCreate, args);
 }
 
@@ -1522,7 +1553,7 @@ export async function convexCampaignPatch(
     patch: Record<string, unknown>;
     nowMs: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1CampaignPatch } = await import("@/lib/d1/admin");
     const d1 = await d1CampaignPatch(args as unknown as Parameters<typeof d1CampaignPatch>[0]);
@@ -1530,13 +1561,14 @@ export async function convexCampaignPatch(
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.campaignPatch, args as never);
 }
 
 export async function convexCampaignDelete(
   c: Client,
   args: { campaignLegacyId: string },
-) { if (!c) return null as any;
+) {
   try {
     const { d1CampaignDelete } = await import("@/lib/d1/admin");
     const d1 = await d1CampaignDelete(args.campaignLegacyId);
@@ -1544,6 +1576,7 @@ export async function convexCampaignDelete(
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.campaignDelete, args);
 }
 
@@ -1560,7 +1593,7 @@ export async function convexIntegrationUpsert(
     createdAt: number;
     updatedAt: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1IntegrationUpsert } = await import("@/lib/d1/admin");
     const d1 = await d1IntegrationUpsert(args);
@@ -1568,10 +1601,11 @@ export async function convexIntegrationUpsert(
   } catch (e) {
     if (e instanceof Error && e.message.startsWith("key must be 2-41 chars")) throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.integrationUpsert, args);
 }
 
-export async function convexIntegrationDelete(c: Client, args: { key: string }) { if (!c) return null as any;
+export async function convexIntegrationDelete(c: Client, args: { key: string }) {
   try {
     const { d1IntegrationDelete } = await import("@/lib/d1/admin");
     const d1 = await d1IntegrationDelete(args.key);
@@ -1579,13 +1613,14 @@ export async function convexIntegrationDelete(c: Client, args: { key: string }) 
   } catch (e) {
     if (e instanceof Error && e.message === "not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.integrationDelete, args);
 }
 
 export async function convexSettingsPut(
   c: Client,
   args: { entries: { key: string; value: string }[] },
-) { if (!c) return null as any;
+) {
   try {
     const { d1SettingsPut } = await import("@/lib/d1/admin");
     const d1 = await d1SettingsPut(args.entries);
@@ -1593,6 +1628,7 @@ export async function convexSettingsPut(
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.adminCrud.settingsPut, args);
 }
 
@@ -1612,7 +1648,7 @@ export async function convexAdServe(
   return c.mutation(api.ads.serve, args);
 }
 
-export async function convexAdClick(c: Client, args: { id: string }) { if (!c) return null as any;
+export async function convexAdClick(c: Client, args: { id: string }) {
   try {
     const { d1AdClick } = await import("@/lib/d1/analytics");
     const d1 = await d1AdClick(args.id);
@@ -1620,10 +1656,11 @@ export async function convexAdClick(c: Client, args: { id: string }) { if (!c) r
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.ads.registerClick, args);
 }
 
-export async function convexAdViewable(c: Client, args: { id: string }) { if (!c) return null as any;
+export async function convexAdViewable(c: Client, args: { id: string }) {
   try {
     const { d1AdViewable } = await import("@/lib/d1/analytics");
     const d1 = await d1AdViewable(args.id);
@@ -1631,6 +1668,7 @@ export async function convexAdViewable(c: Client, args: { id: string }) { if (!c
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.ads.recordViewable, args);
 }
 
@@ -1690,7 +1728,7 @@ export async function shadowErrorLog(
   return c.mutation(api.ads.recordError, args);
 }
 
-export async function shadowTrafficReadout(c: Client) { if (!c) return null as any;
+export async function shadowTrafficReadout(c: Client) {
   try {
     const { d1TrafficReadout } = await import("@/lib/d1/analytics");
     const d1 = await d1TrafficReadout();
@@ -1698,10 +1736,11 @@ export async function shadowTrafficReadout(c: Client) { if (!c) return null as a
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.ads.trafficReadout, {});
 }
 
-export async function shadowPlacementMeasurement(c: Client) { if (!c) return null as any;
+export async function shadowPlacementMeasurement(c: Client) {
   try {
     const { d1PlacementMeasurement } = await import("@/lib/d1/analytics");
     const d1 = await d1PlacementMeasurement();
@@ -1709,12 +1748,13 @@ export async function shadowPlacementMeasurement(c: Client) { if (!c) return nul
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.ads.placementMeasurement, {});
 }
 
 // ── Phase 4 step 4 — submit flow + editor console ──
 
-export async function shadowSubmitCheck(c: Client, domain: string) { if (!c) return null as any;
+export async function shadowSubmitCheck(c: Client, domain: string) {
   try {
     const { d1SubmitCheck } = await import("@/lib/d1/community");
     const d1 = await d1SubmitCheck(domain);
@@ -1722,6 +1762,7 @@ export async function shadowSubmitCheck(c: Client, domain: string) { if (!c) ret
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.submissions.checkDuplicate, { domain });
 }
 
@@ -1740,7 +1781,7 @@ export async function shadowSubmissionCountSince(
   return c.query(api.submissions.submissionCountSince, { email, sinceMs });
 }
 
-export async function shadowSubmissionsByEmail(c: Client, email: string) { if (!c) return null as any;
+export async function shadowSubmissionsByEmail(c: Client, email: string) {
   try {
     const { d1SubmissionsByEmail } = await import("@/lib/d1/community");
     const d1 = await d1SubmissionsByEmail(email);
@@ -1748,10 +1789,11 @@ export async function shadowSubmissionsByEmail(c: Client, email: string) { if (!
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.submissions.submissionsByEmail, { email });
 }
 
-export async function shadowEditorQueue(c: Client) { if (!c) return null as any;
+export async function shadowEditorQueue(c: Client) {
   try {
     const { d1EditorQueue } = await import("@/lib/d1/community");
     const d1 = await d1EditorQueue();
@@ -1759,6 +1801,7 @@ export async function shadowEditorQueue(c: Client) { if (!c) return null as any;
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.submissions.editorQueue, {});
 }
 
@@ -1811,7 +1854,7 @@ export async function convexEditorDecide(
     makerHandle?: string;
     createdAt?: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1EditorDecide } = await import("@/lib/d1/community");
     const d1 = await d1EditorDecide(args);
@@ -1829,6 +1872,7 @@ export async function convexEditorDecide(
     )
       throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.submissions.editorDecide, args);
 }
 
@@ -1842,7 +1886,7 @@ export async function convexArbitrateClaim(
     handle?: string;
     now: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1ArbitrateClaim } = await import("@/lib/d1/community");
     const d1 = await d1ArbitrateClaim(args);
@@ -1856,6 +1900,7 @@ export async function convexArbitrateClaim(
     )
       throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.submissions.arbitrateClaim, args);
 }
 
@@ -1866,7 +1911,7 @@ export async function convexArbitrateReview(
     action: "publish" | "spam";
     now: number;
   },
-) { if (!c) return null as any;
+) {
   try {
     const { d1ArbitrateReview } = await import("@/lib/d1/community");
     const d1 = await d1ArbitrateReview(args);
@@ -1874,6 +1919,7 @@ export async function convexArbitrateReview(
   } catch (e) {
     if (e instanceof Error && e.message === "review_not_found") throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.submissions.arbitrateReview, args);
 }
 
@@ -2078,7 +2124,7 @@ export async function convexCollectionUpdate(
   return c.mutation(api.community.collectionUpdate, args);
 }
 
-export async function convexCollectionDelete(c: Client, args: { slug: string; ownerEmail: string }) { if (!c) return null as any;
+export async function convexCollectionDelete(c: Client, args: { slug: string; ownerEmail: string }) {
   try {
     const { d1CollectionDelete } = await import("@/lib/d1/community");
     const d1 = await d1CollectionDelete(args.slug, args.ownerEmail);
@@ -2086,6 +2132,7 @@ export async function convexCollectionDelete(c: Client, args: { slug: string; ow
   } catch (e) {
     if (e instanceof Error && (e.message === "not_found" || e.message === "not_owner")) throw e;
   }
+  if (!c) return null as any;
   return c.mutation(api.community.collectionDelete, args);
 }
 
@@ -2163,7 +2210,7 @@ export async function convexAuthUserById(c: Client, id: string) {
   return c.query(api.authStore.authUserById, { id });
 }
 
-export async function convexAuthUserByEmail(c: Client, email: string) { if (!c) return null as any;
+export async function convexAuthUserByEmail(c: Client, email: string) {
   try {
     const { d1AuthUserByEmail } = await import("@/lib/d1/auth");
     const d1 = await d1AuthUserByEmail(email);
@@ -2171,6 +2218,7 @@ export async function convexAuthUserByEmail(c: Client, email: string) { if (!c) 
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.authStore.authUserByEmail, { email });
 }
 
@@ -2188,7 +2236,7 @@ export async function convexAuthUserByAccount(
   return c.query(api.authStore.authUserByAccount, args);
 }
 
-export async function convexAuthHandlesTaken(c: Client) { if (!c) return null as any;
+export async function convexAuthHandlesTaken(c: Client) {
   try {
     const { d1AuthHandlesTaken } = await import("@/lib/d1/auth");
     const d1 = await d1AuthHandlesTaken();
@@ -2196,10 +2244,11 @@ export async function convexAuthHandlesTaken(c: Client) { if (!c) return null as
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.authStore.authHandlesTaken, {});
 }
 
-export async function convexAuthUserByHandle(c: Client, handle: string) { if (!c) return null as any;
+export async function convexAuthUserByHandle(c: Client, handle: string) {
   try {
     const { d1AuthUserByHandle } = await import("@/lib/d1/auth");
     const d1 = await d1AuthUserByHandle(handle);
@@ -2207,6 +2256,7 @@ export async function convexAuthUserByHandle(c: Client, handle: string) { if (!c
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.authStore.authUserByHandle, { handle });
 }
 
@@ -2296,7 +2346,7 @@ export async function convexAuthSessionCreate(
   return c.mutation(api.authStore.authSessionCreate, args);
 }
 
-export async function convexAuthSessionAndUser(c: Client, sessionToken: string) { if (!c) return null as any;
+export async function convexAuthSessionAndUser(c: Client, sessionToken: string) {
   try {
     const { d1AuthSessionAndUser } = await import("@/lib/d1/auth");
     const d1 = await d1AuthSessionAndUser(sessionToken);
@@ -2304,6 +2354,7 @@ export async function convexAuthSessionAndUser(c: Client, sessionToken: string) 
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.query(api.authStore.authSessionAndUser, { sessionToken });
 }
 
@@ -2321,7 +2372,7 @@ export async function convexAuthSessionPatch(
   return c.mutation(api.authStore.authSessionPatch, args);
 }
 
-export async function convexAuthSessionDelete(c: Client, sessionToken: string) { if (!c) return null as any;
+export async function convexAuthSessionDelete(c: Client, sessionToken: string) {
   try {
     const { d1AuthSessionDelete } = await import("@/lib/d1/auth");
     const d1 = await d1AuthSessionDelete(sessionToken);
@@ -2329,10 +2380,11 @@ export async function convexAuthSessionDelete(c: Client, sessionToken: string) {
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.authStore.authSessionDelete, { sessionToken });
 }
 
-export async function convexAuthSessionsDeleteByUser(c: Client, userLegacyId: string) { if (!c) return null as any;
+export async function convexAuthSessionsDeleteByUser(c: Client, userLegacyId: string) {
   try {
     const { d1AuthSessionsDeleteByUser } = await import("@/lib/d1/auth");
     const d1 = await d1AuthSessionsDeleteByUser(userLegacyId);
@@ -2340,6 +2392,7 @@ export async function convexAuthSessionsDeleteByUser(c: Client, userLegacyId: st
   } catch {
     // fall through to Convex
   }
+  if (!c) return null as any;
   return c.mutation(api.authStore.authSessionsDeleteByUser, { userLegacyId });
 }
 

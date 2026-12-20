@@ -109,7 +109,7 @@ async function renderAndStore(
   stored.headers.set(CLIENT_CC, out.headers.get("cache-control") ?? "");
   // Cache API eviction horizon = fresh window + stale window.
   stored.headers.set("cache-control", `public, max-age=${policy.sMaxAge + policy.swr}`);
-  ctx.waitUntil(edgeCache().put(key, stored));
+  ctx.waitUntil(edgeCache().put(key, stored).catch(() => undefined));
 
   out.headers.set("x-edge-cache", "MISS");
   return out;

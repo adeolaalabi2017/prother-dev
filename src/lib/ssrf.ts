@@ -147,7 +147,7 @@ function isPrivateIPv6(ip: string): boolean {
  * or cloud metadata address.
  */
 export function isPrivateOrBlockedHost(hostname: string): boolean {
-  const host = hostname.toLowerCase().trim().replace(/^\[|\]$/g, "");
+  const host = hostname.toLowerCase().trim().replace(/^\[|\]$/g, "").replace(/\.+$/, "");
 
   if (!host) return true;
 

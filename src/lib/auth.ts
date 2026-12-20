@@ -366,8 +366,10 @@ export const authOptions: NextAuthOptions = {
           } catch (err) {
             console.error("[prother:auth] resend send failed:", identifier, err);
           }
-        } else {
+        } else if (DEV_LINKS_ENABLED) {
           console.log(`[prother:auth] magic link for ${identifier}: ${url}`);
+        } else {
+          console.error(`[prother:auth] RESEND_API_KEY unset; magic link email not sent for ${identifier}`);
         }
       },
       // Shorter than the default 24h — magic links should be short-lived.

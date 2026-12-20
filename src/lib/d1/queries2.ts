@@ -350,13 +350,29 @@ export async function d1Directory(args: {
 export async function d1Search(q: string) {
   const db = await getD1();
   if (!db) return null;
-  const [catRows, allTools, pubPosts] = await Promise.all([
+  const [catRows, liveTools, pubPosts] = await Promise.all([
     db.select().from(categories),
-    db.select().from(tools),
+    db
+      .select({
+        slug: tools.slug,
+        name: tools.name,
+        tagline: tools.tagline,
+        description: tools.description,
+        tagsJson: tools.tagsJson,
+        logoEmoji: tools.logoEmoji,
+        logoGradient: tools.logoGradient,
+        logoUrl: tools.logoUrl,
+        pricingModel: tools.pricingModel,
+        startingPrice: tools.startingPrice,
+        categoryId: tools.categoryId,
+        editorsPick: tools.editorsPick,
+        createdAt: tools.createdAt,
+      })
+      .from(tools)
+      .where(eq(tools.status, "live")),
     db.select().from(posts).where(eq(posts.status, "published")),
   ]);
-  if (allTools.length === 0) return null;
-  const liveTools = allTools.filter((t) => t.status === "live");
+  if (liveTools.length === 0) return null;
   const toolTotal = liveTools.length;
   const postTotal = pubPosts.length;
   if (!q) {
@@ -365,13 +381,14 @@ export async function d1Search(q: string) {
   const tokens = tokenize(q);
   const catById = new Map(catRows.map((c) => [c.id, c]));
   const countByCat = new Map<string, number>();
-  for (const t of allTools) countByCat.set(t.categoryId, (countByCat.get(t.categoryId) ?? 0) + 1);
+  for (const t of liveTools) countByCat.set(t.categoryId, (countByCat.get(t.categoryId) ?? 0) + 1);
 
   const toolHits = liveTools
     .filter((t) => {
       const cat = catById.get(t.categoryId);
+      if (!cat) return false;
       return matchTokens(
-        [t.name, t.tagline, parseArr(t.tagsJson).join(" "), t.description, cat?.name, cat?.slug],
+        [t.name, t.tagline, parseArr(t.tagsJson).join(" "), t.description, cat.name, cat.slug],
         tokens,
       );
     })
@@ -391,9 +408,10 @@ export async function d1Search(q: string) {
         b.t.createdAt - a.t.createdAt,
     )
     .slice(0, 10)
-    .map(({ t }) => {
-      const cat = catById.get(t.categoryId)!;
-      return {
+    .flatMap(({ t }) => {
+      const cat = catById.get(t.categoryId);
+      if (!cat) return [];
+      return [{
         slug: t.slug,
         name: t.name,
         tagline: t.tagline,
@@ -403,7 +421,7 @@ export async function d1Search(q: string) {
         editorsPick: t.editorsPick === 1,
         pricing: { model: t.pricingModel, price: t.startingPrice },
         category: { slug: cat.slug, name: cat.name, emoji: cat.emoji },
-      };
+      }];
     });
 
   const categoryHits = catRows
@@ -466,11 +484,13 @@ export async function d1SitemapData() {
       db
         .select({
           slug: forumThreads.slug,
-          hidden: forumThreads.hidden,
           createdAt: forumThreads.createdAt,
           updatedAt: forumThreads.updatedAt,
         })
-        .from(forumThreads),
+        .from(forumThreads)
+        .where(eq(forumThreads.hidden, 0))
+        .orderBy(desc(forumThreads.createdAt))
+        .limit(500),
     ]);
     // Empty local preview D1 (workerd) must fall back to Convex; null is never cached.
     if (liveTools.length === 0) return null;
@@ -484,15 +504,11 @@ export async function d1SitemapData() {
         updatedAt: isoFromMs(p.updatedAt),
         publishedAt: p.publishedAt != null ? isoFromMs(p.publishedAt) : null,
       })),
-      threads: threads
-        .filter((t) => !t.hidden)
-        .sort((a, b) => b.createdAt - a.createdAt)
-        .slice(0, 500)
-        .map((t) => ({
-          slug: t.slug,
-          createdAt: isoFromMs(t.createdAt),
-          updatedAt: isoFromMs(t.updatedAt),
-        })),
+      threads: threads.map((t) => ({
+        slug: t.slug,
+        createdAt: isoFromMs(t.createdAt),
+        updatedAt: isoFromMs(t.updatedAt),
+      })),
     };
   });
 }

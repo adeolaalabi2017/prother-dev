@@ -228,9 +228,6 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     }
     const [slugA, slugB] = parts;
     const client = createServerConvexClient();
-    if (!client) {
-      return { title: "Compare AI tools | Prother" };
-    }
     const res = await shadowCompareView(client, slugA, slugB, 1);
     if (!res || "error" in res || !res.a || !res.b) {
       return { title: "Comparison not found | Prother", robots: { index: false } };
