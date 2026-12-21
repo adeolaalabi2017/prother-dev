@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Script from "next/script";
 import { cn } from "@/lib/utils";
 
 /**
  * AdsenseSlot - third-party display ads (Google AdSense), fully gated:
  *
  *  - Renders NOTHING unless NEXT_PUBLIC_ADSENSE_CLIENT is set at build time.
- *    NEXT_PUBLIC_ vars are inlined into the client bundle, so with the var
- *    unset this is dead code: no script tag, no network call, no console
- *    noise. Paste the publisher ID ("ca-pub-...") into the env to go live.
- *  - Zero-CLS contract (mirrors AdSlot): the unit box reserves a FIXED
- *    height per format, so the creative swap never shifts layout.
+ *    The adsbygoogle.js script is loaded once in src/app/layout.tsx under the
+ *    same env gate so multiple slots never emit duplicate script tags.
+ *  - Zero-CLS contract (mirrors AdSlot): the unit box reserves a minimum
+ *    height per format without clipping taller responsive creatives.
  *  - Pay-to-play firewall: this component is a labeled, bordered box that
  *    pages place well away from rankings, showdowns, and Editor's Picks.
  *    It must never wrap, interrupt, or sit inside ranked content.
@@ -21,7 +19,7 @@ import { cn } from "@/lib/utils";
 /** AdSense publisher ID ("ca-pub-..."), resolved at build time. */
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT ?? "";
 
-/** Slot shapes. Height here MUST match the reserved box below. */
+/** Slot shapes. Height here sets the reserved minimum box height. */
 export type AdsenseFormat = "banner" | "rail";
 
 const FORMAT_H: Record<AdsenseFormat, number> = {
@@ -42,7 +40,7 @@ export function AdsenseSlot({
   const pushedRef = useRef(false);
 
   useEffect(() => {
-    if (pushedRef.current) return;
+    if (!ADSENSE_CLIENT || pushedRef.current) return;
     pushedRef.current = true;
     try {
       const w = window as unknown as { adsbygoogle?: unknown[] };
@@ -65,24 +63,18 @@ export function AdsenseSlot({
         Advertisement
       </p>
       <div
-        className="mt-1.5 flex items-center justify-center overflow-hidden rounded-xl border border-white/5 bg-white/[0.015]"
-        style={{ height: FORMAT_H[format] }}
+        className="mt-1.5 flex items-center justify-center rounded-xl border border-white/5 bg-white/[0.015]"
+        style={{ minHeight: FORMAT_H[format] }}
       >
         <ins
           className="adsbygoogle w-full"
-          style={{ display: "block", height: "100%" }}
+          style={{ display: "block" }}
           data-ad-client={ADSENSE_CLIENT}
           data-ad-slot={slotId}
           data-ad-format="auto"
           data-full-width-responsive="true"
         />
       </div>
-      <Script
-        id="adsense-init"
-        strategy="afterInteractive"
-        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(ADSENSE_CLIENT)}`}
-        crossOrigin="anonymous"
-      />
     </aside>
   );
 }

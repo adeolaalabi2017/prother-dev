@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { ThemeProvider } from "@/components/prother/theme-provider";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -117,6 +118,14 @@ export default function RootLayout({
       <head>
         {/* Sets html.light/.dark before first paint (no theme flash). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INLINE_SCRIPT }} />
+        {process.env.NEXT_PUBLIC_ADSENSE_CLIENT ? (
+          <Script
+            id="adsense-init"
+            strategy="afterInteractive"
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(process.env.NEXT_PUBLIC_ADSENSE_CLIENT)}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
       </head>
       <body className="antialiased bg-background text-foreground">
         {/* Skip-to-content: WCAG 2.4.1 bypass block. Visually hidden until
