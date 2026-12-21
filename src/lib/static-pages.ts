@@ -36,7 +36,7 @@ export const DEFAULT_PAGES: Record<StaticPageKey, StaticPageCopy> = {
     kicker: "About Prother",
     title: "Find the right AI tool.",
     intro:
-      "Prother is a curated search & discovery platform for AI products and tools, every listing reviewed against published standards, organized into 8 categories, and rated by honest reviews. This page is the whole story: how the directory works, what we build for, and the bar every listing clears.",
+      "Prother is a human-curated directory for AI products and tools. We do not accept open submissions: every tool is selected and reviewed by our editors against six published standards, organized into 8 categories, and presented with honest pricing and side-by-side comparisons.",
     sections: [], // rich section components render below
   },
   "page.advertise": {
@@ -49,32 +49,28 @@ export const DEFAULT_PAGES: Record<StaticPageKey, StaticPageCopy> = {
   "page.privacy": {
     kicker: "Legal",
     title: "Privacy Policy",
-    updated: "Last updated: December 8, 2026",
-    intro: `Prother is a directory for discovering AI tools. This policy explains what data we collect, why, and the choices you have. Questions: ${CONTACT}.`,
+    updated: "Last updated: December 20, 2026",
+    intro: `Prother is a read-only, human-curated directory for discovering AI tools. We do not gather personal user data, require accounts, or accept public tool submissions. Questions: ${CONTACT}.`,
     sections: [
       {
-        h: "Accounts",
-        p: "Signing in is optional: browsing, searching, and comparing work without an account. If you create one (email magic link or Google OAuth), we store your email address, plus the name, handle, bio, and avatar you choose. Google sign-in additionally receives the basic profile Google shares (name, email, profile picture). Sessions last 30 days; signing out ends them immediately, and banning an account revokes all of its live sessions.",
+        h: "No user data collection",
+        p: "Browsing, searching, and comparing tools on Prother work without signing in. We do not run user accounts, forms, comments, or public submission pipelines, and we do not collect, store, or sell personal information from visitors.",
       },
       {
-        h: "Content you create",
-        p: "Reviews, comments, forum posts, collections, bookmarks, follows, tool submissions, ownership claims, and reports are stored so the site can display them, attribute them to you, and moderate them. Public content (reviews, posts, public collections) is visible to everyone, including search engines.",
+        h: "No tracking cookies",
+        p: "Prother does not set tracking cookies or collect personal analytics profiles. Any aggregate site metrics we review (such as page views by day) contain no IP addresses, user-agent strings, or personal identifiers.",
       },
       {
-        h: "Analytics: cookieless by design",
-        p: "We count page views in aggregate (page x day, referrer host x device x day, error signatures x day) to understand traffic and report it to advertisers. We store no cookies, IP addresses, or user-agent strings for analytics: there is nothing personal to leak, so no consent banner is needed.",
+        h: "Cookies and notices",
+        p: "If we ever introduce optional third-party services (such as advertising vendors) that set cookies or collect identifiers, we will display a clear cookie banner and any required privacy notice before those cookies are used.",
       },
       {
-        h: "Advertising",
-        p: "Sponsored placements are sold directly and always labeled, and paid placements never sit inside rankings, showdowns, or Editor's Picks. We may also show ads from third-party ad vendors, including Google AdSense. Those vendors may use cookies or similar identifiers to serve ads, including personalized ads based on your visits to this and other sites. You can turn off personalized ads in Google Ads Settings (https://adssettings.google.com) and read how advertising cookies work in Google's advertising policies (https://policies.google.com/technologies/ads). We never sell personal data.",
+        h: "Email correspondence",
+        p: `If you email us directly at ${CONTACT} (for example, to flag an outdated price or request a listing correction), we use your email address only to read and reply to your message.`,
       },
       {
-        h: "Data storage and sharing",
-        p: "Data is stored with our infrastructure providers (application database, file storage, and transactional email) and processed only to operate Prother. We disclose data only when required by law or to prevent abuse.",
-      },
-      {
-        h: "Your rights",
-        p: `You can edit your profile at any time. For a copy of your data or full account deletion (profile, content attributions, and sessions), email ${CONTACT} from your account address and we will action it promptly.`,
+        h: "External links",
+        p: "Prother links to third-party tool websites, documentation, and repositories. Those sites operate under their own privacy policies and practices, which we do not control.",
       },
       {
         h: "Changes",
@@ -85,28 +81,28 @@ export const DEFAULT_PAGES: Record<StaticPageKey, StaticPageCopy> = {
   "page.terms": {
     kicker: "Legal",
     title: "Terms of Service",
-    updated: "Last updated: September 25, 2026",
+    updated: "Last updated: December 20, 2026",
     intro: `By using Prother you agree to these terms. If you don't agree, please don't use the site. Contact: ${CONTACT}.`,
     sections: [
       {
-        h: "Accounts",
-        p: "You must provide a valid email address and keep your sign-in method secure. You are responsible for activity under your account. We may suspend accounts that abuse the service.",
+        h: "Curated directory",
+        p: "Prother is an editorially curated directory of AI tools. Listings are selected, written, and maintained by our editors against published listing standards. We do not offer public tool submissions, user accounts, or user-generated listings.",
       },
       {
-        h: "Listings and maker claims",
-        p: "Tool listings must describe real, publicly usable products. Ownership claims must be truthful: claiming a tool you don't control, or submitting misleading pricing, features, or reviews, leads to removal and may lead to a ban. Listings are free; editors review every submission against our published listing standards before it goes live.",
+        h: "Corrections and takedowns",
+        p: `We aim to keep pricing, links, and product descriptions accurate. If you represent a listed product and want to request a factual correction or removal, email ${CONTACT}.`,
       },
       {
-        h: "Your content",
-        p: `Reviews, comments, forum posts, and collections must be honest, lawful, and yours to share: no spam, harassment, hate, private data, or infringing material. You grant Prother a worldwide, non-exclusive license to display content you post, so the site can function (including search indexing and excerpts). You can delete your content and account at any time via ${CONTACT}.`,
+        h: "Acceptable use",
+        p: "You may browse, search, and share links to Prother freely. Do not scrape the site aggressively, interfere with its availability, or misrepresent Prother's editorial selections as paid endorsements.",
       },
       {
-        h: "Moderation",
-        p: "Editors may edit, hide, or remove content and suspend accounts that breach these terms, with or without notice. Moderation decisions on rejected submissions include the failed standards so makers can fix and resubmit.",
+        h: "Third-party links and marks",
+        p: "Product names, logos, and trademarks shown in the directory belong to their respective owners and are used strictly for identification. Linking to a tool does not imply partnership or endorsement.",
       },
       {
         h: "Service as-is",
-        p: "Prother is provided \"as is\" without warranties. Tool information (pricing, features, availability) changes quickly; we fact-check but can't guarantee every detail. To the maximum extent permitted by law, Prother is not liable for decisions you make based on directory content, nor for downtime or data loss.",
+        p: "Prother is provided \"as is\" without warranties. Tool information (pricing, features, availability) changes quickly; we fact-check but can't guarantee every detail. To the maximum extent permitted by law, Prother is not liable for decisions you make based on directory content or for downtime.",
       },
       {
         h: "Changes",

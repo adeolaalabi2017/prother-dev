@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/terms" },
   title: "Terms of Service | Prother",
   description:
-    "The rules for using Prother: accounts, listings, content standards, moderation, and liability.",
+    "The rules for using Prother: our human-curated directory, factual corrections, third-party marks, and liability.",
   openGraph: {
     title: "Terms of Service | Prother",
     description:
-      "The rules for using Prother: accounts, listings, content standards, moderation, and liability.",
+      "The rules for using Prother: our human-curated directory, factual corrections, third-party marks, and liability.",
     siteName: "Prother",
     type: "website",
   },

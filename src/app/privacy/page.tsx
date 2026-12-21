@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/privacy" },
   title: "Privacy Policy | Prother",
   description:
-    "How Prother collects, uses, and protects your data: accounts, cookieless analytics, and your rights.",
+    "Prother is a read-only, human-curated AI tools directory that collects no personal user data and uses no tracking cookies.",
   openGraph: {
     title: "Privacy Policy | Prother",
     description:
-      "How Prother collects, uses, and protects your data: accounts, cookieless analytics, and your rights.",
+      "Prother is a read-only, human-curated AI tools directory that collects no personal user data and uses no tracking cookies.",
     siteName: "Prother",
     type: "website",
   },

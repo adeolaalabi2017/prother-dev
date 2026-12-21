@@ -46,7 +46,7 @@ export function Standards() {
           transition={{ duration: 0.55, ease: "easeOut" }}
         >
           <p className="font-mono text-xs tracking-[0.3em] text-[#A83E00]">
-            THE QUALITY BAR · PUBLIC AT /STANDARDS
+            THE QUALITY BAR
           </p>
           <h2 className="mt-4 max-w-2xl text-5xl leading-[0.95] font-semibold tracking-tighter md:text-6xl">
             Every tool passes all six. Before it can be listed.
@@ -71,8 +71,8 @@ export function Standards() {
         </div>
 
         <p className="mt-8 italic text-black/65">
-          Rejected? You&apos;ll get the specific standard(s) your listing failed and a one-click
-          resubmit. Not live yet? We&apos;ll remind you when you are.
+          Every listing is researched and added by our editors. Spot an outdated price or broken
+          link? Email makers@prother.dev and we&apos;ll update it.
         </p>
       </div>
     </section>

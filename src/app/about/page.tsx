@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/about" },
   title: "About Prother, the AI tools directory",
   description:
-    "How Prother works: a curated search & discovery platform for AI tools, with 8 categories, six published listing standards, and honest reviews. No link dumps, no pay-to-win.",
+    "How Prother works: a human-curated search and discovery directory for AI tools, with 8 categories, six published listing standards, and verified specs. No open submissions, no pay-to-win.",
   keywords: [
     "About Prother",
     "AI tools directory",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About Prother, the AI tools directory",
     description:
-      "A curated search & discovery platform for AI tools: 8 categories, six published listing standards, and honest reviews.",
+      "A human-curated search and discovery directory for AI tools: 8 categories, six published listing standards, and verified specs.",
     siteName: "Prother",
     type: "website",
     images: [{ url: "/og/site.png", width: 1200, height: 630 }],
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About Prother, the AI tools directory",
     description:
-      "A curated search & discovery platform for AI tools: 8 categories, six published listing standards, and honest reviews.",
+      "A human-curated search and discovery directory for AI tools: 8 categories, six published listing standards, and verified specs.",
     images: ["/og/site.png"],
   },
 };

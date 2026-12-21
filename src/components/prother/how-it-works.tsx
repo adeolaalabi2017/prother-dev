@@ -5,19 +5,19 @@ import { MoveRight } from "lucide-react";
 
 const STATS = [
   {
-    value: "7",
+    value: "8",
     title: "Curated categories",
     body: "From chatbots to developer platforms: a taxonomy built for how AI actually ships, not a junk drawer.",
   },
   {
     value: "0",
     title: "Spam tools, ever",
-    body: "Every listing passes all six published standards before it can be listed.",
+    body: "Every listing is hand-picked by our editors and passes all six published standards before it is added.",
   },
   {
     value: "$0",
     title: "Forever",
-    body: "Searching, comparing, and saving are free. Listings are free. Sponsored slots are labeled, never blended in.",
+    body: "Searching and comparing are free with no accounts required. No pay-to-play rankings, ever.",
   },
 ];
 
@@ -31,14 +31,14 @@ const STEPS = [
   {
     n: "02 · COMPARE",
     title: "Side by side",
-    body: "Pricing, features, and reviews in one view. Decide between two tools in minutes.",
-    chips: ["PRICING", "FEATURES", "REVIEWS"],
+    body: "Pricing, features, and verified specs in one view. Decide between two tools in minutes.",
+    chips: ["PRICING", "FEATURES", "SPECS"],
     highlight: true,
   },
   {
-    n: "03 · SAVE",
-    title: "Build your stack",
-    body: "Collections, follows, and shareable stacks: keep the tools you rely on in one place.",
+    n: "03 · DECIDE",
+    title: "Pick with confidence",
+    body: "Go straight to the official tool or docs with no sign-up, no tracking cookies, and no noise.",
     highlight: false,
   },
 ];
@@ -64,10 +64,10 @@ export function HowItWorks() {
             Every AI tool that matters.
           </motion.h2>
           <motion.p {...fadeUp} className="text-lg text-black/70">
-            Prother is one curated place to find AI tools:{" "}
-            <span className="font-semibold text-[#A83E00]">honest pricing, real reviews</span>, and
-            every listing checked against six published standards. No link dumps. No
-            infinite scroll. No pay-to-win.
+            Prother is one human-curated place to find AI tools:{" "}
+            <span className="font-semibold text-[#A83E00]">honest pricing and verified specs</span>, with
+            every listing selected by our editors against six published standards. No open submissions. No
+            link dumps. No pay-to-win.
           </motion.p>
         </div>
 

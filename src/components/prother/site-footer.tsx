@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Hexagon } from "lucide-react";
+import { BrandMark } from "./brand-mark";
 import { useExplorer } from "./explorer-store";
 import { useSiteSettings } from "./use-site-settings";
 
@@ -29,8 +29,8 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "The Journal", href: "/journal" },
       { label: "Guides", href: "/journal" },
-      { label: "FAQ", href: "/about" },
-      { label: "Listing standards", href: "/about" },
+      { label: "FAQ", href: "/about#faq" },
+      { label: "Listing standards", href: "/about#standards" },
       { label: "RSS · Journal", href: "/rss.xml", external: true },
     ],
   },
@@ -39,8 +39,6 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "About", href: "/about" },
       { label: "Contact", href: "mailto:makers@prother.dev", external: true },
-      { label: "Press", href: "/about" },
-      { label: "Trademark", href: "/about" },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
     ],
@@ -87,7 +85,7 @@ export function SiteFooter() {
                   className="size-7 rounded-md object-contain"
                 />
               ) : (
-                <Hexagon className="size-6 fill-ember text-ember" aria-hidden />
+                <BrandMark className="size-6" />
               )}
               <span className="text-lg font-semibold tracking-tight text-white">
                 Prother
@@ -127,7 +125,7 @@ export function SiteFooter() {
             © 2026 Prother. {note}
           </p>
           <div className="flex items-center gap-2 font-mono text-xs text-white/60">
-            <Link href="/about" className="rounded-sm transition-colors hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink">STANDARDS</Link>
+            <Link href="/about#standards" className="rounded-sm transition-colors hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink">STANDARDS</Link>
             <span aria-hidden>·</span>
             <Link href="/privacy" className="rounded-sm transition-colors hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink">PRIVACY</Link>
           </div>
