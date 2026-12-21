@@ -202,8 +202,13 @@ ${bottomBar()}
 
 function topBar(): string {
   return (
-    `<rect x="64" y="56" width="44" height="44" rx="12" fill="url(#pGrad)"/>` +
-    textEl(86, 87, "P", { fs: 26, fill: "#0A0A0A", weight: 900, anchor: "middle" }) +
+    `<g transform="translate(64, 56) scale(1.375)">` +
+    `<rect x="0" y="0" width="32" height="32" rx="8" fill="${C.tile}" stroke="${C.white16}" stroke-width="0.9"/>` +
+    `<rect x="5" y="7.5" width="13.5" height="4.25" rx="1.25" fill="${C.cream}"/>` +
+    `<rect x="20.5" y="7.5" width="6.5" height="4.25" rx="1.25" fill="${C.ember}" fill-opacity="0.55"/>` +
+    `<rect x="5" y="13.875" width="22" height="4.25" rx="1.25" fill="${C.ember}"/>` +
+    `<rect x="5" y="20.25" width="11" height="4.25" rx="1.25" fill="${C.cream}" fill-opacity="0.55"/>` +
+    `</g>` +
     textEl(124, 87, "PROTHER", { fs: 22, fill: C.ember, family: MONO, ls: 6 }) +
     textEl(1136, 86, "AI TOOL DIRECTORY", { fs: 18, fill: C.white35, family: MONO, ls: 4, anchor: "end" })
   );
@@ -337,7 +342,7 @@ function siteCardSvg(): string {
   let inner = textEl(64, 190, "PROTHER · FIND THE RIGHT AI TOOL", { fs: 22, fill: C.ember, family: MONO, ls: 6 });
   inner += textEl(64, 300, "Prother · Find the", { fs: 96, fill: C.white, weight: 900, ls: -4 });
   inner += `<text x="64" y="400" font-family="${SANS}" font-size="96" font-weight="900" letter-spacing="-4" fill="${C.white}">right AI tool.<tspan fill="${C.ember}">_</tspan></text>`;
-  inner += textEl(64, 470, "Search, compare, and choose from the best AI tools, rated by reviews.", {
+  inner += textEl(64, 470, "Human-curated AI tools, verified specs, and side-by-side comparisons.", {
     fs: 28, fill: C.white50,
   });
   return shell(inner);

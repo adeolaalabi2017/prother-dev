@@ -82,10 +82,13 @@ function renderBadgeSvg({
   </defs>
   <rect width="${totalWidth}" height="${height}" rx="8" fill="url(#protherBadgeGrad)" stroke="${border}" stroke-width="1"/>
 
-  <!-- Brand Glyph -->
+  <!-- Brand Glyph (Index Stack) -->
   <g transform="translate(10, 8)">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="${ember}" stroke="#FF8A3D" stroke-width="1.5">
-      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+    <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="6.5" width="14.5" height="4.75" rx="1.5" fill="${brandText}" />
+      <rect x="21" y="6.5" width="7" height="4.75" rx="1.5" fill="${ember}" fill-opacity="0.55" />
+      <rect x="4" y="13.625" width="24" height="4.75" rx="1.5" fill="${ember}" />
+      <rect x="4" y="20.75" width="12" height="4.75" rx="1.5" fill="${brandText}" fill-opacity="0.55" />
     </svg>
   </g>
   <text x="34" y="21.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="900" letter-spacing="1.2" fill="${brandText}">PROTHER</text>

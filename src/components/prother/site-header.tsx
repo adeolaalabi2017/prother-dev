@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Hexagon,
   Menu,
   Search,
   X,
 } from "lucide-react";
+import { BrandMark } from "./brand-mark";
 import { cn } from "@/lib/utils";
 import { useExplorer } from "./explorer-store";
 import { useSiteSettings } from "./use-site-settings";
@@ -87,7 +87,7 @@ export function SiteHeader() {
               className="size-7 rounded-md object-contain"
             />
           ) : (
-            <Hexagon className="size-6 fill-ember text-ember" aria-hidden />
+            <BrandMark className="size-6" />
           )}
           <span className="text-lg font-semibold tracking-tight text-white">
             Prother

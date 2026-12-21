@@ -24,16 +24,15 @@ export default function Icon() {
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 24 24"
-          width="20"
-          height="20"
-          fill="#FF6A00"
-          stroke="#FF8A3D"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          viewBox="0 0 32 32"
+          width="24"
+          height="24"
+          fill="none"
         >
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <rect x="4" y="6.5" width="14.5" height="4.75" rx="1.5" fill="#F1EDE4" />
+          <rect x="21" y="6.5" width="7" height="4.75" rx="1.5" fill="#FF6A00" fillOpacity="0.55" />
+          <rect x="4" y="13.625" width="24" height="4.75" rx="1.5" fill="#FF6A00" />
+          <rect x="4" y="20.75" width="12" height="4.75" rx="1.5" fill="#F1EDE4" fillOpacity="0.55" />
         </svg>
       </div>
     ),
