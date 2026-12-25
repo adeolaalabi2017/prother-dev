@@ -38,7 +38,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     title: "Company",
     links: [
       { label: "About", href: "/about" },
-      { label: "Contact", href: "mailto:makers@prother.dev", external: true },
+      { label: "Contact", href: "mailto:contact@prother.dev", external: true },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
     ],
