@@ -10,6 +10,8 @@ type FooterLink = {
   href: string;
   /** External / non-route href (mailto:, /api/*): rendered as <a>. */
   external?: boolean;
+  /** Opens in a new tab (external shops etc.). */
+  newTab?: boolean;
 };
 
 const COLS: { title: string; links: FooterLink[] }[] = [
@@ -39,6 +41,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "About", href: "/about" },
       { label: "Contact", href: "mailto:contact@prother.dev", external: true },
+      { label: "Support", href: "https://paystack.shop/pay/j94nstc12k", external: true, newTab: true },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
     ],
@@ -50,7 +53,12 @@ function FooterAnchor({ link }: { link: FooterLink }) {
     "text-sm text-white/50 transition-colors hover:text-ember focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink rounded-sm";
   if (link.external) {
     return (
-      <a href={link.href} className={className}>
+      <a
+        href={link.href}
+        className={className}
+        target={link.newTab ? "_blank" : undefined}
+        rel={link.newTab ? "noopener" : undefined}
+      >
         {link.label}
       </a>
     );
