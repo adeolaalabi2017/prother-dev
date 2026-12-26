@@ -1,0 +1,552 @@
+{
+  "generatedAt": "2026-12-26T18:58:07.510Z",
+  "targets": 244,
+  "confirmed": 108,
+  "unverified": 136,
+  "unverifiedList": [
+    {
+      "slug": "amazon-rekognition",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "aider",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "aside",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "agently",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "ai21-labs",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "adobe-firefly",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "browserbase",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "baichuan-ai",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "character-ai",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "celesto",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "chatgpt",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "claude-duet",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "claude",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "claude-opus-5-5",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "civitai",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "computer",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "clipdrop",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "cerebras",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "createos",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "claude-code",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "chatbase",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "cue-agents",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "deepseek",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "conductor",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "deepseek-v4-1-flash",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "deepseek-harness",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "coze",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "deepseek-v3",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "dessa",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "droid",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "devin",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "digitalocean-agents",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "deepl",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "clarifai",
+      "reason": "fetch-failed"
+    },
+    {
+      "slug": "gemini",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "exa-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "google-ai-studio",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "fish-audio",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "google-flow",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "google-flow-music",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "gpt-6-1-sol",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "flint",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "gpt-6-astra",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "hark-pro",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "gemini-notebook",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "hedwig",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "haiku-5-5",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "glide-decision-model",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "groq",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "h2o-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "grok-bot",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "hedr",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "hedra",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "hailuo-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "ideogram",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "jina-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "kolibri",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "hyperbolic",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "lightvela",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "langgraph",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "kling-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "julia-1",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "ledger-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "laya-engine",
+      "reason": "fetch-failed"
+    },
+    {
+      "slug": "lepton-ai",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "kimi-k3-1-pro",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "linear",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "lovable",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "lorca",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "minimax-m3-1-flash",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "manus",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "meshy",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "midjourney",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "mimo-v2-6",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "monid",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "mistral-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "n8n",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "ollama",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "moonshot-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "nebula",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "oh-my-pi",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "open-design",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "novita-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "notra",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "openai-dot",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "open-webui",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "openchamber",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "mai-voice-2-1",
+      "reason": "fetch-failed"
+    },
+    {
+      "slug": "mai-voice-2-flash",
+      "reason": "fetch-failed"
+    },
+    {
+      "slug": "openviking",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "notion-ai",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "otter-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "openhands",
+      "reason": "fetch-failed"
+    },
+    {
+      "slug": "pen",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "polymer",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "overlay",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "paperclip",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "perplexity",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "phind",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "pi",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "quillbot",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "poe",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "qoder",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "salesforce-einstein",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "sambanova",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "relay-app",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "react-vibe",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "span-01",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "replicate",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "sam-2",
+      "reason": "price-not-found(status=400)"
+    },
+    {
+      "slug": "seedream-5-flash",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "recraft",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "superserve",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "runway",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "supervision",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "t3-code",
+      "reason": "fetch-failed"
+    },
+    {
+      "slug": "tableau-pulse",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "uipath",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "synthesia",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "siliconcloud",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "udio",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "viso-suite",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "tavily",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "step-5",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "underdog",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "wajo",
+      "reason": "no-confirm-tokens"
+    },
+    {
+      "slug": "unsloth",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "tripo3d",
+      "reason": "price-not-found(status=403)"
+    },
+    {
+      "slug": "together-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "whistle",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "tensorflow",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "wisefleet",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "vesence",
+      "reason": "price-not-found(status=404)"
+    },
+    {
+      "slug": "zhipu-ai",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "windsurf",
+      "reason": "price-not-found(status=200)"
+    },
+    {
+      "slug": "voyage-ai",
+      "reason": "fetch-failed"
+    }
+  ]
+}

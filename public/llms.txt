@@ -6,9 +6,8 @@
 - [Compare Tools](https://prother.dev/compare): Side-by-side matrix of features, pricing, and ratings
 - [Topics & Stacks](https://prother.dev/topics): Intent-based discovery hubs
 - [Editorial Standards](https://prother.dev/about#standards): The six published quality standards required for directory indexing
-- [Forums](https://prother.dev/forums): Community discussions, reviews, and tool feedback
 - [Journal](https://prother.dev/journal): Editorial deep dives, analysis, and AI ecosystem guides
-- [RSS Feed](https://prother.dev/api/rss): Real-time syndication feed of newly published articles and tool updates
+- [RSS Feed](https://prother.dev/rss.xml): Real-time syndication feed of newly published articles and tool updates
 
 ## Taxonomy & Categories
 - [AI Models](https://prother.dev/categories/ai-models): Foundation models, reasoning engines, and multimodal APIs
