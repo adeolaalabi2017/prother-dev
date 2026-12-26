@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Coffee,
   Menu,
   Search,
   X,
@@ -34,6 +35,9 @@ const NAV_LINKS = [
   { label: "Compare", href: "/compare", id: "compare" },
   { label: "Journal", href: "/journal", id: "journal" },
 ];
+
+/** Owner donations via Paystack; same target as the footer Support link. */
+const SUPPORT_HREF = "https://paystack.shop/pay/j94nstc12k";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -124,6 +128,17 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Support: compact donation button (Paystack). Ember accent so it
+              reads as a deliberate action, not an ad; new tab, no opener. */}
+          <a
+            href={SUPPORT_HREF}
+            target="_blank"
+            rel="noopener"
+            className="pressable hidden items-center gap-1.5 rounded-lg border border-ember/30 bg-ember/10 px-2.5 py-1.5 text-xs font-medium text-ember transition-colors hover:border-ember/50 hover:bg-ember/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-ink sm:inline-flex"
+          >
+            <Coffee className="size-3.5" aria-hidden />
+            <span>Support</span>
+          </a>
           <button
             type="button"
             onClick={() => setSearch(true)}
@@ -197,6 +212,16 @@ export function SiteHeader() {
             <Search className="size-4 text-ember" aria-hidden />
             Search tools
           </button>
+          <a
+            href={SUPPORT_HREF}
+            target="_blank"
+            rel="noopener"
+            onClick={() => setOpen(false)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-white/80 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <Coffee className="size-4 text-ember" aria-hidden />
+            Support
+          </a>
           <ThemeToggleRow />
         </nav>
       </div>
