@@ -37,7 +37,7 @@ const NAV_LINKS = [
 ];
 
 /** Owner donations via Paystack; same target as the footer Support link. */
-const SUPPORT_HREF = "https://paystack.shop/pay/j94nstc12k";
+const SUPPORT_HREF = "https://paystack.shop/pay/o3z84xcnhp";
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);

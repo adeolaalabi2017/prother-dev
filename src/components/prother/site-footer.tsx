@@ -41,7 +41,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     links: [
       { label: "About", href: "/about" },
       { label: "Contact", href: "mailto:contact@prother.dev", external: true },
-      { label: "Support", href: "https://paystack.shop/pay/j94nstc12k", external: true, newTab: true },
+      { label: "Support", href: "https://paystack.shop/pay/o3z84xcnhp", external: true, newTab: true },
       { label: "Privacy", href: "/privacy" },
       { label: "Terms", href: "/terms" },
     ],
