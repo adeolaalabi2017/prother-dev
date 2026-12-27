@@ -5,9 +5,17 @@
     <link>https://prother.dev</link>
     <description>Notes on finding, comparing, and choosing AI tools: reviews, directories, and ecosystem data from the Prother Journal.</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 26 Dec 2026 19:05:46 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 27 Dec 2026 21:32:58 GMT</lastBuildDate>
     <ttl>1440</ttl>
     <atom:link href="https://prother.dev/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>State of AI tooling: December 2026</title>
+      <link>https://prother.dev/journal/state-of-ai-tooling-december-2026</link>
+      <guid isPermaLink="false">prother-post-state-of-ai-tooling-december-2026</guid>
+      <pubDate>Sun, 27 Dec 2026 18:59:39 GMT</pubDate>
+      <description>A look at the 20 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.</description>
+      <category>Ecosystem</category>
+    </item>
     <item>
       <title>Claude Haiku 5.5: Benchmarks, Effort Scaling, and Pricing Analysis</title>
       <link>https://prother.dev/journal/claude-haiku-5-5-benchmarks-and-pricing</link>
