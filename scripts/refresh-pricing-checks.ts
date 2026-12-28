@@ -55,6 +55,11 @@ function confirmTokens(sp: string, pm: string): string[] {
   if (s === "free" || pm === "free") {
     toks.push("free");
   }
+  // Free-tier labels ("Free tier available", "Free trial credits", "Free / $0/mo")
+  // have no price amount to match, so look for the matching free-plan phrase.
+  if (/\bfree\b/.test(s) && pm !== "free") {
+    toks.push("free trial", "free tier", "free plan", "start free", "free");
+  }
   if (/pay.?as.?you.?go/.test(s)) {
     toks.push("pay as you go", "pay-as-you-go", "pay per use");
   }
