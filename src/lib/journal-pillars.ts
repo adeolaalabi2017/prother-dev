@@ -105,6 +105,46 @@ export const ARTICLE_DIRECTORY_LINKS: Record<string, ArticleDirectoryLink> = {
     keyTakeaway:
       "Haiku 5.5 scores 72.4% on OSWorld computer use while reducing input token prices by 90% down to $0.10 per million tokens.",
   },
+  "state-of-ai-tooling-december-2026": {
+    slug: "state-of-ai-tooling-december-2026",
+    pillarId: "ecosystem-updates",
+    primaryCategorySlug: "ai-models",
+    primaryCategoryName: "AI Models",
+    toolSlugs: [
+      "gpt-6-3-astra",
+      "gpt-6-2-astra",
+      "nano-banana-3",
+      "muse-wonder",
+      "gemini-4-carbon",
+      "gemini-4-argon",
+      "agenta",
+      "gpt-6-2-sol",
+      "muse-ember-1-1",
+      "strands-agents",
+      "bedrock-agentcore",
+      "cloudflare-clef",
+      "nova-2-5-sonic",
+      "azure-ai-speech-llm",
+      "genie-4",
+      "embeddinggemma-2",
+      "nemotron-3-5-bolt-e4b",
+      "nemotron-3-5-super-vl",
+      "lfm3",
+      "gpt-6-1-terra",
+    ],
+    comparisonSlugs: [
+      "claude-opus-5-5-vs-gpt-6-3-astra",
+      "gemini-4-carbon-vs-gpt-6-3-astra",
+      "gpt-6-2-sol-vs-haiku-5-5",
+      "haiku-5-5-vs-muse-ember-1-1",
+      "agenta-vs-coze",
+      "langgraph-vs-strands-agents",
+      "bedrock-agentcore-vs-digitalocean-agents",
+      "midjourney-vs-nano-banana-3",
+    ],
+    keyTakeaway:
+      "Twenty AI tools landed in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
+  },
 };
 
 /**

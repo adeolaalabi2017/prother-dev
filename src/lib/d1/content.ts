@@ -785,13 +785,13 @@ export async function d1ForumThread(slug: string, voterKey?: string) {
 // ── Compare matrix + categories ──
 
 /**
- * Build-time compare feature overlay (db/compare-features.json, shared with
- * scripts/build-static-data.ts): fills EMPTY feature rows for tools the
- * editorial pipeline has not filled, so /compare VS pages ship real spec
- * tables on every data path (Workers reads prod D1 live; the static export
- * patches the snapshot at build time). Only empty objects are patched:
- * real editorial data is never clobbered. Remove an entry once the source
- * row carries features.
+ * Build-time compare feature supplement (db/compare-features.json, shared
+ * with scripts/build-static-data.ts): fills empty feature rows and adds
+ * axes a cross-category comparison needs, so /compare VS pages ship real
+ * spec tables on every data path (Workers reads prod D1 live; the static
+ * export patches the snapshot at build time). Only keys the source row does
+ * not already carry are added: real editorial data is never clobbered.
+ * Remove a key once the source row carries it.
  */
 const FEATURE_OVERLAY = compareFeatureOverlay as Record<
   string,
@@ -801,9 +801,14 @@ function applyFeatureOverlay(
   slug: string,
   features: Record<string, string>,
 ): Record<string, string> {
-  if (features && Object.keys(features).length > 0) return features;
   const patch = FEATURE_OVERLAY[slug];
-  return patch && Object.keys(patch).length > 0 ? { ...patch } : features;
+  if (!patch || Object.keys(patch).length === 0) return features;
+  const merged: Record<string, string> = { ...(features ?? {}) };
+  for (const [key, value] of Object.entries(patch)) {
+    if (typeof merged[key] === "string" && merged[key].trim() !== "") continue;
+    merged[key] = value;
+  }
+  return merged;
 }
 
 export async function d1CompareCategories() {
@@ -829,14 +834,82 @@ export async function d1CompareMatrix(categorySlug: string, selectedSlugs: strin
     .from(tools)
     .where(and(eq(tools.status, "live"), eq(tools.categoryId, category.id)))
     .limit(500);
-  const options = [...inCategory]
+  const wanted = selectedSlugs.map((s) => s.trim()).filter(Boolean).slice(0, 4);
+  const bySlug = new Map(inCategory.map((t) => [t.slug, t]));
+
+  // Cross-category VS pages (for example Midjourney vs Nano Banana 3): pull
+  // in explicitly selected live tools from other categories so both columns
+  // render, then show whichever category's feature axes cover more of the
+  // selected tools. Ties keep the base category. Category landing pages pass
+  // no outside slugs, so their behaviour is unchanged.
+  const outside = wanted.filter((s) => !bySlug.has(s));
+  const extras = outside.length
+    ? await db
+        .select()
+        .from(tools)
+        .where(and(eq(tools.status, "live"), inArray(tools.slug, outside)))
+        .limit(4)
+    : [];
+  for (const t of extras) bySlug.set(t.slug, t);
+  const ordered = wanted
+    .map((s) => bySlug.get(s))
+    .filter((t): t is NonNullable<typeof t> => t != null);
+
+  const candidateAxes = [
+    {
+      slug: category.slug,
+      name: category.name,
+      emoji: category.emoji,
+      features: parseArr(category.featuresJson).slice(0, 12),
+    },
+  ];
+  if (extras.length > 0) {
+    const extraCats = await db
+      .select()
+      .from(categories)
+      .where(inArray(categories.id, [...new Set(extras.map((t) => t.categoryId))]));
+    for (const c of extraCats) {
+      if (c.slug === category.slug) continue;
+      candidateAxes.push({
+        slug: c.slug,
+        name: c.name,
+        emoji: c.emoji,
+        features: parseArr(c.featuresJson).slice(0, 12),
+      });
+    }
+  }
+  let axes = candidateAxes[0];
+  if (candidateAxes.length > 1 && ordered.length > 0) {
+    let best = -1;
+    const effective = new Map(
+      ordered.map((t) => [t.slug, applyFeatureOverlay(t.slug, parseObj(t.featuresJson))] as const),
+    );
+    for (const cand of candidateAxes) {
+      let score = 0;
+      for (const t of ordered) {
+        const f = effective.get(t.slug)!;
+        for (const axis of cand.features) {
+          if ((f[axis] ?? "").trim() !== "") score++;
+        }
+      }
+      if (score > best) {
+        best = score;
+        axes = cand;
+      }
+    }
+  }
+
+  const baseOptions = [...inCategory]
     .sort(
       (a, b) =>
         b.pinned - a.pinned ||
         Number(b.editorsPick) - Number(a.editorsPick) ||
         b.createdAt - a.createdAt,
     )
-    .slice(0, 40)
+    .slice(0, 40);
+  const seenOptions = new Set<string>();
+  const options = [...extras, ...baseOptions]
+    .filter((o) => (seenOptions.has(o.slug) ? false : (seenOptions.add(o.slug), true)))
     .map((o) => ({
       slug: o.slug,
       name: o.name,
@@ -847,10 +920,6 @@ export async function d1CompareMatrix(categorySlug: string, selectedSlugs: strin
       editorsPick: o.editorsPick === 1,
       pinned: o.pinned,
     }));
-
-  const wanted = selectedSlugs.map((s) => s.trim()).filter(Boolean).slice(0, 4);
-  const bySlug = new Map(inCategory.map((t) => [t.slug, t]));
-  const ordered = wanted.map((s) => bySlug.get(s)).filter((t): t is NonNullable<typeof t> => t != null);
 
   const toolRows = await Promise.all(
     ordered.map(async (t) => {
@@ -880,10 +949,10 @@ export async function d1CompareMatrix(categorySlug: string, selectedSlugs: strin
 
   return {
     category: {
-      slug: category.slug,
-      name: category.name,
-      emoji: category.emoji,
-      features: parseArr(category.featuresJson).slice(0, 12),
+      slug: axes.slug,
+      name: axes.name,
+      emoji: axes.emoji,
+      features: axes.features,
     },
     options,
     tools: toolRows,

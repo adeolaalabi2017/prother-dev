@@ -65,13 +65,15 @@ for (const [k, min] of [
   }
 }
 
-// ── 2b. Compare feature overlay ──────────────────────────────────────────
+// ── 2b. Compare feature supplement ───────────────────────────────────────
 // Several high-traffic tools ship an empty features_json in prod D1 (the
 // editorial pipeline has not filled the row), which pre-renders hollow
 // /compare VS pages: mostly "-" cells that Google reads as thin content.
 // db/compare-features.json fills those rows with verified specs at build
-// time. It only patches EMPTY feature rows, so it can never clobber real
-// editorial data; drop an overlay entry once the source row has features.
+// time. It also adds missing axes a cross-category comparison needs (for
+// example AI-model axes for Midjourney). Only keys the source row does not
+// already carry are added, so it never clobbers real editorial data; drop a
+// key once the source row carries it.
 const OVERLAY = path.join(ROOT, "db", "compare-features.json");
 if (existsSync(OVERLAY)) {
   const overlay = JSON.parse(
@@ -90,14 +92,20 @@ if (existsSync(OVERLAY)) {
     } catch {
       existing = {};
     }
-    if (Object.keys(existing).length > 0) continue;
+    let changed = false;
+    for (const [key, value] of Object.entries(features)) {
+      if (typeof existing[key] === "string" && String(existing[key]).trim() !== "") continue;
+      existing[key] = value;
+      changed = true;
+    }
+    if (!changed) continue;
     db.prepare("UPDATE tools SET features_json = ? WHERE slug = ?").run(
-      JSON.stringify(features),
+      JSON.stringify(existing),
       slug,
     );
     patched++;
   }
-  console.log(`[static-data] compare-features overlay patched ${patched} tool(s)`);
+  console.log(`[static-data] compare-features supplement patched ${patched} tool(s)`);
 }
 
 // ── 3. Client search/directory index (public/data/index.json) ───────────

@@ -10,7 +10,7 @@ import { EditorsPicks } from "@/components/prother/editors-picks";
 import { cn } from "@/lib/utils";
 import { CATEGORY_BLURBS } from "@/lib/category-blurbs";
 import { createServerConvexClient } from "@/lib/convex";
-import { shadowHomepage, shadowSite } from "@/lib/data";
+import { shadowHomepage, shadowJournalList, shadowSite } from "@/lib/data";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 
 /**
@@ -298,6 +298,117 @@ function ClosingBand({ copy }: { copy: Record<string, string> }) {
   );
 }
 
+type HomeJournalPost = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  category: string;
+  readingMinutes: number;
+  publishedAt: string | null;
+};
+
+/** Latest published Journal posts (empty on failure: the section hides). */
+async function loadLatestJournal(): Promise<HomeJournalPost[]> {
+  try {
+    const res = await shadowJournalList(createServerConvexClient()!, 3);
+    const posts = (res?.posts ?? []) as Array<{
+      slug: string;
+      title: string;
+      excerpt: string;
+      category: string;
+      readingMinutes: number;
+      publishedAt: string | null;
+    }>;
+    return posts.slice(0, 3).map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      excerpt: p.excerpt,
+      category: p.category,
+      readingMinutes: p.readingMinutes,
+      publishedAt: p.publishedAt,
+    }));
+  } catch {
+    return [];
+  }
+}
+
+function journalDateLabel(iso: string | null): string {
+  if (!iso) return "Latest";
+  return new Date(iso).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function JournalSection({ posts }: { posts: HomeJournalPost[] }) {
+  if (posts.length === 0) return null;
+  return (
+    <section id="journal" className="bg-ink py-20 md:py-24">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-xs font-semibold tracking-[0.25em] text-ember uppercase">
+              THE PROTHER JOURNAL
+            </p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
+              Notes from the <span className="text-ember">directory.</span>
+            </h2>
+            <p className="mt-3 max-w-xl text-sm text-white/60 text-pretty">
+              Evaluation guides, pricing breakdowns, and ecosystem reviews
+              written by the people who maintain the catalog.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/best-ai-tools-december-2026"
+              className="inline-flex h-10 items-center rounded-lg border border-ember/40 bg-ember/10 px-4 font-mono text-xs tracking-wider text-ember uppercase transition-colors hover:bg-ember/20"
+            >
+              Best AI tools December 2026
+            </Link>
+            <Link
+              href="/journal"
+              className="inline-flex h-10 items-center rounded-lg border border-white/15 bg-white/[0.04] px-4 font-mono text-xs tracking-wider text-white/80 uppercase transition-colors hover:border-white/30 hover:text-white"
+            >
+              All journal posts →
+            </Link>
+          </div>
+        </div>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-3">
+          {posts.map((p) => (
+            <article key={p.slug} className="flex">
+              <Link
+                href={`/journal/${p.slug}`}
+                className="group flex h-full w-full flex-col rounded-xl border border-white/10 bg-white/[0.02] p-5 transition-all hover:-translate-y-0.5 hover:border-ember/40 hover:bg-white/[0.04]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <span className="rounded-full border border-ember/30 bg-ember/10 px-2.5 py-1 font-mono text-[10px] tracking-wider text-ember uppercase">
+                    {p.category}
+                  </span>
+                  <span className="font-mono text-[11px] tracking-wider text-white/45 uppercase">
+                    {journalDateLabel(p.publishedAt)}
+                  </span>
+                </div>
+                <h3 className="mt-4 text-lg leading-snug font-semibold text-white transition-colors group-hover:text-ember">
+                  {p.title}
+                </h3>
+                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/55">
+                  {p.excerpt}
+                </p>
+                <div className="mt-auto flex items-center justify-between pt-5 font-mono text-[11px] tracking-wider text-white/50 uppercase">
+                  <span>{p.readingMinutes} min read</span>
+                  <span className="text-ember">Read →</span>
+                </div>
+              </Link>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Homepage entity graph: WebSite + Organization (brand identity for the
  *  knowledge panel). The SearchAction is honest: /tools search runs
  *  client-side over the baked catalog with server-rendered results for the
@@ -342,9 +453,10 @@ export default async function Page() {
     ],
   };
 
-  const [bundle, siteData] = await Promise.all([
+  const [bundle, siteData, journalPosts] = await Promise.all([
     loadHomepageBundle(),
     getSiteData(),
+    loadLatestJournal(),
   ]);
   const counts = liveCountByCategory(bundle);
   const picks = getEditorsPicks(bundle);
@@ -375,6 +487,9 @@ export default async function Page() {
       {/* 06 Editorial picks and trust: show human curation and review standards */}
       <EditorsPicks picks={picks} copy={siteData.settings} />
       <EngineeringStandards />
+
+      {/* 06b Journal: link the latest editorial and the December 2026 hub */}
+      <JournalSection posts={journalPosts} />
 
       {/* 07 Submit a tool + footer: support community contributions and navigation */}
       <ClosingBand copy={siteData.settings} />

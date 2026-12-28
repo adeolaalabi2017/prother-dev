@@ -265,6 +265,367 @@ const ENTRIES: ShowdownEditorial[] = [
     ],
     related: ["lm-studio-vs-ollama", "ollama-vs-vllm"],
   },
+  {
+    slug: "claude-opus-5-5-vs-gpt-6-3-astra",
+    firstToolSlug: "claude-opus-5-5",
+    secondToolSlug: "gpt-6-3-astra",
+    note:
+      "About this comparison: prices, context windows, and availability come from the verified Prother listings for both models (Claude Opus 5.5 checked October 2026; GPT-6.3 Astra checked December 2026). Opus 5.5's listing does not state modality or parameter count, so those matrix cells stay blank rather than guessed.",
+    verdict:
+      "On the published numbers, GPT-6.3 Astra costs about half what Claude Opus 5.5 costs per token and states a far larger context window: $8 input and $40 output per million tokens against $15 and $75, with 1.05 million tokens against 200k. Opus 5.5 is still the established Anthropic flagship for deep codebase reasoning. Pick Astra when budget and context length decide it; pick Opus when your team already runs Claude through the Anthropic API or Claude Pro.",
+    firstWins:
+      "Claude Opus 5.5 wins on ecosystem fit for Anthropic shops. It works through the Anthropic API and is included with Claude Pro at $20 per month or Team plans, and its listing highlights state-of-the-art coding, math, and scientific reasoning plus precise tool calling for autonomous agents. If your prompts, agents, and billing already live in Claude, switching cost matters more than a cheaper token.",
+    secondWins:
+      "GPT-6.3 Astra wins on price and reach. At $8 input / $0.40 cached / $40 output per million tokens it is roughly half the Opus rate, and its 1,050,000-token window (922K input, 128K output) dwarfs Opus's 200k. It is available through the OpenAI API, ChatGPT, Codex, Google Cloud, and Amazon Bedrock, and adds native audio and video input plus a persistent mode that can work a single request for up to 24 hours. Watch the long-context step-up above 272K input tokens: $16 / $0.80 / $60.",
+    chooseFirst: [
+      "Your team already builds on the Anthropic API, Claude Pro, or Team plans",
+      "You need precise tool calling and strong coding and reasoning per token, not a million-token window",
+      "You prefer the established flagship over a model released this month",
+    ],
+    chooseSecond: [
+      "You want flagship capability at roughly half the per-token price",
+      "Your jobs need more than 200k tokens of context",
+      "You need native audio or video understanding, or multi-hour persistent runs",
+    ],
+    faq: [
+      {
+        q: "Which one is cheaper?",
+        a: "GPT-6.3 Astra, by a wide margin on sticker price: $8 input and $40 output per million tokens against $15 and $75 for Claude Opus 5.5, with cached input at $0.40. Add it up on your own prompt sizes and cache hit rate, and remember that Astra's persistent mode can use substantially more tokens.",
+      },
+      {
+        q: "Which has the larger context window?",
+        a: "GPT-6.3 Astra lists 1,050,000 tokens (922K max input, 128K max output). Claude Opus 5.5 lists 200k. Above 272K input tokens, Astra switches to long-context rates of $16 input, $0.80 cached, and $60 output per million tokens.",
+      },
+      {
+        q: "Can I get either one without a pay-as-you-go API?",
+        a: "Opus 5.5 is included with Claude Pro at $20 per month or Team plans. Astra is available through ChatGPT and Codex as well as the OpenAI API, Google Cloud, and Amazon Bedrock. The listings do not quote consumer plan prices for Astra, so check OpenAI's current plans before budgeting.",
+      },
+      {
+        q: "Does Astra have batch or ultrafast modes?",
+        a: "Its listing says GPT-6.3 Astra supports Fast mode but not Ultrafast, and it does not list a Batch rate for 6.3 Astra. It shares the same standard API price as GPT-6.2 Astra.",
+      },
+    ],
+    related: [
+      "gemini-4-carbon-vs-gpt-6-3-astra",
+      "claude-opus-5-5-vs-haiku-5-5",
+      "gpt-6-2-sol-vs-haiku-5-5",
+    ],
+  },
+  {
+    slug: "gemini-4-carbon-vs-gpt-6-3-astra",
+    firstToolSlug: "gemini-4-carbon",
+    secondToolSlug: "gpt-6-3-astra",
+    note:
+      "About this comparison: both models' prices and availability were checked in December 2026 against the Prother listings, with Gemini 4 Carbon updated December 27 from Google's live pricing page. Carbon is a gated, pre-release model, and its listing does not publish a context window or parameter count; those cells stay blank on purpose.",
+    verdict:
+      "Gemini 4 Carbon is the cheaper published ticket at $4 input / $0.20 cached / $20 output per million tokens, half of GPT-6.3 Astra's $8 / $0.40 / $40, but you probably cannot use Carbon today unless you are in Google's Fairwind Program. Astra is generally available across OpenAI's products, Google Cloud, and Amazon Bedrock with a listed 1.05M-token context. Pick Astra when access and context are requirements; keep Carbon on your watchlist as a cheaper option once access opens.",
+    firstWins:
+      "Gemini 4 Carbon wins on published price and on the benchmarks Google has put its name behind. It tops the Artificial Analysis Intelligence Index v5.0 at 59, posts strong cybersecurity scores on SEC-bench Pro (88.2%), ExploitGym (54.8%), and CWE-bench (71.0%), and runs multi-day engineering jobs per Google's internal teams. At $4 / $0.20 / $20 per million tokens it undercuts Astra by half on every line.",
+    secondWins:
+      "GPT-6.3 Astra wins on availability and transparency. There is no gated program to join: it is sold through the OpenAI API, ChatGPT, Codex, Google Cloud, and Amazon Bedrock. It lists a 1,050,000-token window (922K input, 128K output), native audio and video input, and persistent mode for requests that run up to 24 hours. Above 272K input tokens, rates move to $16 / $0.80 / $60.",
+    chooseFirst: [
+      "You have access through the Fairwind Program or a vetted cyber defense partner",
+      "Cybersecurity detection, exploitation, or patching benchmarks are your primary filter",
+      "Per-token cost matters more than immediate general availability",
+    ],
+    chooseSecond: [
+      "You need general availability today across standard API and cloud channels",
+      "Your workload needs a published context window above 272K tokens",
+      "You want native audio and video understanding in the same request",
+    ],
+    faq: [
+      {
+        q: "Can anyone sign up for Gemini 4 Carbon?",
+        a: "No. At its December 27, 2026 listing it is pre-release, available first to a subset of cyber defenders and then to additional trusted partners through Google's Fairwind Program. The Gemini API pricing page lists it at $4 / $0.20 / $20 per million tokens with no free tier.",
+      },
+      {
+        q: "How much cheaper is Carbon than Astra?",
+        a: "Half the published rates on all three lines: $4 input against $8, $0.20 cached against $0.40, and $20 output against $40. Carbon has implicit caching only and explicit caching is not supported; Astra's long-context step-up above 272K input tokens costs $16 / $0.80 / $60.",
+      },
+      {
+        q: "Which one has a bigger context window?",
+        a: "GPT-6.3 Astra, by a listed margin: 1,050,000 tokens (922K max input, 128K max output). Google has not published a context window for Carbon, so its listing says Undisclosed.",
+      },
+      {
+        q: "Which is better for cybersecurity work?",
+        a: "Carbon is the one Google built for it, with state-of-the-art claims across detection, exploitation, and patching. Astra is the stronger choice if you need open access today, and its listing does not make the same cybersecurity benchmark claims.",
+      },
+    ],
+    related: [
+      "claude-opus-5-5-vs-gpt-6-3-astra",
+      "gpt-6-2-sol-vs-haiku-5-5",
+    ],
+  },
+  {
+    slug: "gpt-6-2-sol-vs-haiku-5-5",
+    firstToolSlug: "gpt-6-2-sol",
+    secondToolSlug: "haiku-5-5",
+    note:
+      "About this comparison: both models' token prices, context details, and benchmark claims come from their verified Prother listings (Claude Haiku 5.5 checked October 2026; GPT-6.2 Sol checked December 2026). Haiku 5.5's listing does not publish a full context window, only that pricing rises above 100K tokens.",
+    verdict:
+      "These two are aimed at different budgets. Claude Haiku 5.5 costs $0.10 input / $0.50 output per million tokens for prompts up to 100K tokens, one-twentieth of GPT-6.2 Sol's $2 / $10. Sol answers with a 1,050,000-token context and sits within half a point of GPT-6.2 Astra on one coding benchmark. Pick Haiku for high-volume loops with short prompts; pick Sol when long context and stronger coding matter more than the bill.",
+    firstWins:
+      "GPT-6.2 Sol wins on context and within-family coding value. It keeps a 1,050,000-token window (922K max input, 128K max output) with image input, costs $2 input / $0.10 cached / $10 output per million tokens, and lands within 0.5 points of GPT-6.2 Astra on FrontierCode 2.0 at about one-fifth the cost. Batch, Fast, and Ultrafast modes are listed through February 28, 2027.",
+    secondWins:
+      "Claude Haiku 5.5 wins on cost per token and on published agentic computer-use performance. At $0.10 input and $0.50 output per million tokens (prompts up to 100K) with prompt cache reads at $0.01, it is built for continuous background agents. Its listing cites 72.4% on OSWorld 2.1, 1620 Elo on GDPval-AA, and 46.4% on FrontierCode, with effort levels from Low to Max to trade latency for quality.",
+    chooseFirst: [
+      "You need a context window well above 100K tokens",
+      "You want near-Astra coding quality from OpenAI at a lower price",
+      "You value batch discounts or Ultrafast mode runs",
+    ],
+    chooseSecond: [
+      "Your prompts usually stay under 100K tokens and volume drives your bill",
+      "You want a cheap driver for background agent loops and computer use",
+      "You are already on the Anthropic API or Amazon Bedrock",
+    ],
+    faq: [
+      {
+        q: "Is Haiku 5.5 always 20 times cheaper than Sol?",
+        a: "No. The $0.10 / $0.50 rates apply to prompts up to 100K tokens. Above 100K, Haiku 5.5 moves to $0.50 input and $2.50 output per million tokens, still below Sol's $2 / $10. Sol's cached input is $0.10 per million tokens.",
+      },
+      {
+        q: "Which one handles longer prompts?",
+        a: "GPT-6.2 Sol, clearly: 1,050,000 tokens (922K max input, 128K max output) against a Haiku 5.5 listing that discloses only tiered pricing above 100K tokens. If you routinely feed whole codebases or long documents, start with Sol or choose a larger Claude model.",
+      },
+      {
+        q: "How do they compare on benchmarks?",
+        a: "The listings measure different things. Haiku 5.5 cites 72.4% on OSWorld 2.1 for computer use, 1620 Elo on GDPval-AA, and 46.4% on FrontierCode. Sol is described as within 0.5 points of GPT-6.2 Astra on FrontierCode 2.0 at one-fifth the cost. Run both on your own eval set before switching.",
+      },
+      {
+        q: "Do they have prompt caching?",
+        a: "Both do. Haiku 5.5 lists cache reads at $0.01 per million tokens and writes at $0.125. Sol lists cached input at $0.10 per million tokens, with 30-minute cache writes at $2.50 per million tokens.",
+      },
+    ],
+    related: [
+      "haiku-5-5-vs-muse-ember-1-1",
+      "claude-opus-5-5-vs-gpt-6-3-astra",
+    ],
+  },
+  {
+    slug: "haiku-5-5-vs-muse-ember-1-1",
+    firstToolSlug: "haiku-5-5",
+    secondToolSlug: "muse-ember-1-1",
+    note:
+      "About this comparison: prices, context details, and benchmark figures come from the verified Prother listings for both models (Claude Haiku 5.5 checked October 2026; Muse Ember 1.1 checked December 2026). Both are small, cost-oriented models; neither listing positions them as frontier replacements.",
+    verdict:
+      "Both models are built for the cheap, repetitive work inside agent systems. Muse Ember 1.1 is the cheaper ticket at $0.07 input / $0.35 output per million tokens with a 1M-token context and native text, image, audio, and video input. Claude Haiku 5.5 costs $0.10 / $0.50 up to 100K tokens and brings a published 72.4% OSWorld 2.1 computer-use score. Pick Ember for long multimodal context at the lowest price; pick Haiku for Anthropic-native agent loops and computer use.",
+    firstWins:
+      "Claude Haiku 5.5 wins on documented computer-use and agentic benchmarks. Its listing cites 72.4% on OSWorld 2.1, 1620 Elo on GDPval-AA, and 46.4% on FrontierCode, plus effort levels from Low to Max and prompt cache reads at $0.01 per million tokens. It is available through the Anthropic API and Amazon Bedrock, which matters if your stack already runs there.",
+    secondWins:
+      "Muse Ember 1.1 wins on price, context, and input breadth. It lists $0.07 input / $0.35 output / $0.002 cached per million tokens with no long-context premium, a 1M-token context window with up to 512K output, and native text, image, audio, and video input at 40.8 on the Artificial Analysis Intelligence Index. Availability spans the Meta Model API, Muse Code, OpenRouter, Vercel, Oracle, Google Cloud, Cloudflare, and Box.",
+    chooseFirst: [
+      "You need a documented computer-use agent model at low cost",
+      "Your prompts stay under 100K tokens, or you accept the higher tier above that",
+      "Your stack runs on the Anthropic API or Amazon Bedrock",
+    ],
+    chooseSecond: [
+      "You want subagent calls at the lowest listed price per token",
+      "You feed long multimodal context and want 1M tokens without a long-context premium",
+      "You buy models through Meta, OpenRouter, or cloud marketplaces",
+    ],
+    faq: [
+      {
+        q: "Which is cheaper?",
+        a: "Muse Ember 1.1: $0.07 input and $0.35 output per million tokens against Haiku 5.5's $0.10 and $0.50 for prompts up to 100K tokens. Haiku's rate doubles and quintuples above 100K input tokens ($0.50 / $2.50). Ember's cached input is $0.002 per million tokens.",
+      },
+      {
+        q: "Which has the larger context window?",
+        a: "Muse Ember 1.1 lists 1M tokens (up to 512K output) with no long-context premium. Haiku 5.5 does not publish a full window, only that higher rates apply above 100K input tokens.",
+      },
+      {
+        q: "Can either replace a frontier model?",
+        a: "No, and both listings say so in their own way. Haiku 5.5's cons note that complex deep architectural refactoring still favors larger models like Sonnet 5.5 and Opus 5.5. Ember 1.1 is described as a small model for subagent calls while a frontier model plans.",
+      },
+      {
+        q: "Is Ember 1.1 still free?",
+        a: "The free window ended December 15, 2026 on the Meta Model API, OpenRouter, Vercel, OpenCode, Oracle, and Google Cloud. The listed paid rates apply after that.",
+      },
+    ],
+    related: [
+      "gpt-6-2-sol-vs-haiku-5-5",
+      "claude-opus-5-5-vs-gpt-6-3-astra",
+    ],
+  },
+  {
+    slug: "agenta-vs-coze",
+    firstToolSlug: "agenta",
+    secondToolSlug: "coze",
+    note:
+      "About this comparison: licenses, pricing, channels, and integration claims come from the verified Prother listings for Agenta (re-checked December 26, 2026) and Coze (listed December 2026). Neither listing benchmarks output quality, so this page compares how each platform is bought and run.",
+    verdict:
+      "Agenta and Coze both let teams ship agents to chat channels without starting from a blank codebase, but they make opposite trade-offs. Agenta is MIT-licensed and self-hostable, with bring-your-own-model freedom and packaged chat apps included. Coze is a free-tier visual canvas with a plugin marketplace that deploys to Discord, Telegram, and web embeds, and its listing says self-hosting is limited. Pick Agenta for control and data ownership; pick Coze for no-code speed.",
+    firstWins:
+      "Agenta wins on openness and model freedom. It is MIT licensed, self-hosts with Docker Compose or Kubernetes (beta), and deploys to Slack, Microsoft Teams, Discord, WhatsApp, Telegram, or a website widget. You bring a ChatGPT or Claude subscription, API keys, an OpenAI-compatible endpoint, or Ollama. Hosted Agenta Cloud has a free Hobby plan (75 credits a day, up to 10 days a month), Starter at $29 per month, and Business at $299 per month with unlimited users and no per-seat price.",
+    secondWins:
+      "Coze wins on approachability for non-developers. Its visual canvas, plugin marketplace (Google, YouTube, GitHub, Twitter), database memory, and multi-agent workflows let a team assemble a bot and publish it to Discord, Telegram, or a web embed without writing code. The free tier covers basic bot creation and plugin runs, and premium plans add higher concurrency and API access. The trade-off is that advanced logic gets unwieldy in a visual editor.",
+    chooseFirst: [
+      "Open-source licensing or self-hosting is a requirement",
+      "You need to run on your own model keys or subscriptions",
+      "You want human approval steps, run logs, and versioned instructions with rollback",
+    ],
+    chooseSecond: [
+      "Non-developers will build and maintain the bots",
+      "A plugin marketplace and quick messaging-app publishing matter more than self-hosting",
+      "You want to start on a free tier before committing budget",
+    ],
+    faq: [
+      {
+        q: "Is Agenta free?",
+        a: "Self-hosted Agenta is free under the MIT license. Agenta Cloud has a free Hobby plan with 75 credits a day for up to 10 days a month, then Starter at $29 per month and Business at $299 per month with unlimited users. Credits cover included model use and runtime; extra credits cost $10 per 1,000.",
+      },
+      {
+        q: "Can Coze be self-hosted?",
+        a: "Its listing says self-hosting options are more limited than pure open-source alternatives and points to enterprise options. If self-hosting is a hard requirement, Agenta is the clearer fit.",
+      },
+      {
+        q: "Which channels can I deploy to?",
+        a: "Agenta lists Slack, Microsoft Teams, Discord, WhatsApp, Telegram, and a website chat widget. Coze lists Discord, Telegram, and web embeds. Both connect to many third-party apps, and Agenta routes more than 1,000 apps and MCP servers through its MCP gateway.",
+      },
+      {
+        q: "Do I have to pay for model usage on top of the platform?",
+        a: "On Agenta you can bring your own ChatGPT or Claude plan, API keys, or Ollama, or use hosted credits for Agenta's included models. Coze's free tier covers basic bot creation and plugin runs, and premium tiers add concurrency and API access; the listing does not publish per-token model rates.",
+      },
+    ],
+    related: [
+      "langgraph-vs-strands-agents",
+      "bedrock-agentcore-vs-digitalocean-agents",
+    ],
+  },
+  {
+    slug: "langgraph-vs-strands-agents",
+    firstToolSlug: "langgraph",
+    secondToolSlug: "strands-agents",
+    note:
+      "About this comparison: license, language, and feature claims come from the verified Prother listings for LangGraph (listed earlier in 2026) and Strands Agents (December 2026). Neither listing publishes performance benchmarks, so this page sticks to architecture, SDKs, and deployment.",
+    verdict:
+      "Both are open-source agent frameworks, and both are free to use. LangGraph is a Python graph library from the LangChain world for stateful agents with loops, branching, and human-in-the-loop steps. Strands Agents is a broader toolkit in TypeScript, Python, and Rust that bundles a harness, sandbox, shell, evaluations with red teaming, routing, and voice. Pick LangGraph if you already live in LangChain; pick Strands if you want more of the production stack included.",
+    firstWins:
+      "LangGraph wins for teams already invested in LangChain. It models agents as nodes and edges in a graph, supports cycles, retries, conditional branching, and persistent state across turns, and keeps native interoperability with LangChain's tools and integrations. A paid LangGraph Cloud deployment is available through LangSmith if you want managed hosting.",
+    secondWins:
+      "Strands Agents wins on breadth of included parts. It ships first-class TypeScript, Python, and Rust SDKs plus a harness, Strands Box sandbox, virtual shell, evals with 30-plus evaluators including red teaming, the Strands Decider routing models, and bidirectional voice (BidiAgent) connecting to Bedrock Nova Sonic, Google Gemini Live, or OpenAI Realtime. It deploys on AgentCore Runtime, SageMaker, Lambda, EKS, Google Cloud, or locally.",
+    chooseFirst: [
+      "Your codebase already uses LangChain or LangSmith",
+      "You want an explicit graph model for cyclical agent workflows",
+      "Python is your only target language",
+    ],
+    chooseSecond: [
+      "You want TypeScript, Python, and Rust SDKs",
+      "You need evals, a sandbox, and voice in the same toolkit",
+      "You deploy across AWS services, Google Cloud, or locally",
+    ],
+    faq: [
+      {
+        q: "Are they really free?",
+        a: "Yes. LangGraph is open source under the MIT license, with a paid LangGraph Cloud option through LangSmith. Strands Agents is open source and free; you pay for whichever compute and model services you deploy onto.",
+      },
+      {
+        q: "Which languages do they support?",
+        a: "LangGraph is tied to the Python LangChain ecosystem. Strands Agents lists TypeScript, Python, and Rust SDKs.",
+      },
+      {
+        q: "Which one is easier to learn?",
+        a: "LangGraph's own listing flags a steeper learning curve than linear chains and notes that large state objects can add debugging overhead. Strands Agents flags a learning curve across its many subprojects. Both rewards come from the same place: structure instead of ad-hoc scripts.",
+      },
+      {
+        q: "Do they lock me to one model provider?",
+        a: "Strands Agents is explicitly provider-agnostic, listing Bedrock, Gemini Live, and OpenAI Realtime among its targets. LangGraph inherits LangChain's tool and integration ecosystem, so your model choice follows the integrations you wire in.",
+      },
+    ],
+    related: [
+      "bedrock-agentcore-vs-digitalocean-agents",
+      "agenta-vs-coze",
+    ],
+  },
+  {
+    slug: "bedrock-agentcore-vs-digitalocean-agents",
+    firstToolSlug: "bedrock-agentcore",
+    secondToolSlug: "digitalocean-agents",
+    note:
+      "About this comparison: service scope, pricing structure, and deployment features come from the verified Prother listings (Amazon Bedrock AgentCore checked December 2026; DigitalOcean Managed Agents listed earlier in 2026). Neither listing publishes a like-for-like hourly rate for a common agent workload.",
+    verdict:
+      "Both are managed places to run agents, but at different depths. Amazon Bedrock AgentCore is an agent-specific stack: serverless runtime, memory, gateway, identity, headless browser, code interpreter, and evaluations, priced by usage. DigitalOcean Managed Agents is straightforward managed compute for hosting agents, starting around $12 per month and priced through Droplet and App Platform tiers. Pick AgentCore for agent-native services on AWS; pick DigitalOcean for simple, predictable hosting of containerized agents.",
+    firstWins:
+      "AgentCore wins on agent-specific components. One platform covers runtime, memory, gateway, identity, managed browser sessions, a code interpreter, and automated evaluations. CLI v1.0 reached GA on October 28, 2026, Gateway can fall back across model providers when one throttles, and Step Functions workflows can be used as tools. The CLI is open source (@aws/agentcore), even though the service is proprietary.",
+    secondWins:
+      "DigitalOcean Managed Agents wins on simplicity and price predictability. It skips Kubernetes operators and container networking for simple config files or Git-connected pipelines, includes metrics, log streaming, secret management, and automatic restarts, and ties pricing transparently to Droplet and App Platform tiers starting around $12 per month. It also integrates directly with DigitalOcean databases, VPCs, and storage.",
+    chooseFirst: [
+      "You need built-in agent memory, gateway, identity, browser, or code interpreter",
+      "Your team already runs on AWS and wants Step Functions and Bedrock integration",
+      "Usage-based pricing fits spiky agent workloads",
+    ],
+    chooseSecond: [
+      "You want predictable monthly compute pricing from about $12",
+      "Git push deploys and automatic restarts cover your agent's needs",
+      "You prefer DigitalOcean's simpler ecosystem over deep AWS integration",
+    ],
+    faq: [
+      {
+        q: "Which is cheaper?",
+        a: "DigitalOcean publishes a starting point of about $12 per month tied to Droplet and App Platform tiers, so it is easy to budget. AgentCore is usage-based across Runtime, Gateway, Memory, and other services, and AWS publishes current rates separately. Compare on your own run volume.",
+      },
+      {
+        q: "Does AgentCore include features DigitalOcean does not?",
+        a: "Yes: its listing names managed memory, a model gateway, identity, headless browser sessions, a code interpreter, and evaluations. DigitalOcean's listing focuses on compute hosting with metrics, logging, secrets, and restarts.",
+      },
+      {
+        q: "Which is better for sub-second sandbox forks?",
+        a: "Neither listing claims that. DigitalOcean explicitly notes it is less specialized for sub-second microVM fork workflows than dedicated sandbox platforms and focuses on persistent container hosting.",
+      },
+      {
+        q: "Do I get locked in?",
+        a: "AgentCore's listing calls deep AWS integration a strength for AWS shops and a lock-in risk otherwise. DigitalOcean ties into its own databases, VPCs, and storage, which is convenient if you already use them.",
+      },
+    ],
+    related: [
+      "langgraph-vs-strands-agents",
+      "agenta-vs-coze",
+    ],
+  },
+  {
+    slug: "midjourney-vs-nano-banana-3",
+    firstToolSlug: "midjourney",
+    secondToolSlug: "nano-banana-3",
+    note:
+      "About this comparison: plans, per-image pricing, output features, and API availability come from the verified Prother listings for Midjourney and Nano Banana 3 (listings checked December 2026). The two products are priced in different units, a monthly subscription versus a per-image API rate, so compare them by workflow rather than sticker price alone.",
+    verdict:
+      "Midjourney and Nano Banana 3 are both image tools, but you buy them in different ways. Midjourney is a $10 per month subscription for aesthetic exploration, style and character references, and an image-to-video model, with no official API and no free tier. Nano Banana 3 is a per-image API at $0.034 per 1K image on the Gemini API paid tier, built for precise object edits, layered SVG output, transparency, and upscaling to 8K. Pick Midjourney for art direction; pick Nano Banana 3 for production design pipelines.",
+    firstWins:
+      "Midjourney wins on look and feel plus animation. Its listing calls it the aesthetic benchmark, with style references, character consistency, a full web editor, and an image-to-video model for animating stills. Plans start at $10 per month with limited fast generations, and the $30 Standard tier adds unlimited relaxed generations. It is a buy for art direction and stills that do not need to be generated inside code.",
+    secondWins:
+      "Nano Banana 3 wins on precision editing and API access. It isolates objects, splits flat images into layers, exports layered SVGs with live editable text, generates transparent backgrounds, recolors with exact hex codes, restyles text by font name, and upscales native 1K and 2K outputs to 4K or 8K. At $0.034 per 1K image via the Gemini API paid tier, it fits straight into a product pipeline via Gemini API, AI Studio, Google Flow, Adobe, Figma Weave, or Comfy.",
+    chooseFirst: [
+      "You want strong out-of-the-box aesthetics for moodboards and campaigns",
+      "Style and character consistency across images matter more than API access",
+      "You also want image-to-video from the same subscription",
+    ],
+    chooseSecond: [
+      "You need image generation or edits inside a product via API",
+      "Layered SVG, transparent PNGs, or exact color and font control are on the brief",
+      "You want to pay per image and start with 1K at $0.034",
+    ],
+    faq: [
+      {
+        q: "Which one is cheaper?",
+        a: "It depends on volume. Midjourney is $10 per month for limited fast generations on Basic, or $30 for unlimited relaxed generations on Standard. Nano Banana 3 is $0.034 per 1K image on the Gemini API paid tier (also included with Google AI Pro and Ultra in the Gemini app and Google Flow). At 300 images, 1K output costs about $10.20 on the API.",
+      },
+      {
+        q: "Can I use Midjourney in my app through an API?",
+        a: "No official API is listed; its cons explicitly say there is no official API for embedding generation in products. Nano Banana 3 lists the Gemini API, AI Studio, Google Flow, Adobe, Figma Weave, and Comfy as surfaces.",
+      },
+      {
+        q: "Does either have a free tier?",
+        a: "Both listings say no free tier. Midjourney starts at $10 per month. Nano Banana 3 runs on the Gemini API paid tier, though its pricing note says it is also included with Google AI Pro and Ultra subscriptions in the Gemini app and Google Flow.",
+      },
+      {
+        q: "How good is text inside images on each?",
+        a: "Nano Banana 3 lists text restyling by naming a font and layered SVG with live editable text. Midjourney's cons say text rendering inside images stays weak. If typography is central to the image, start with Nano Banana 3 or a dedicated typography model.",
+      },
+    ],
+    related: [
+      "gemini-4-carbon-vs-gpt-6-3-astra",
+      "gpt-6-2-sol-vs-haiku-5-5",
+    ],
+  },
 ];
 
 const BY_SLUG = new Map(ENTRIES.map((e) => [e.slug, e]));

@@ -1,8 +1,8 @@
 {
   "_meta": {
-    "purpose": "Build-time compare feature overlay for tools whose features_json is empty in the prod D1 snapshot, which renders hollow VS pages. Applied by scripts/build-static-data.ts; only fills EMPTY rows, never clobbers source data. Remove an entry once the editorial pipeline fills the source row.",
-    "updated": "2026-12-08",
-    "editorial": "Values are conservative, publicly documented product specs, not paid or sponsored claims."
+    "purpose": "Build-time compare feature supplement for tools whose features_json is empty OR missing the axes a comparison needs (for example cross-category pairs). Applied by scripts/build-static-data.ts and src/lib/d1/content.ts; it only fills keys the source row does not already carry, so it never overwrites editorial data. Remove a key once the source row carries it.",
+    "updated": "2026-12-28",
+    "editorial": "Values come from the tool's verified Prother listing (description, long_description, pros/cons, pricing_note) or from checks dated in the value itself. Not paid or sponsored claims."
   },
   "deepseek": {
     "Context window": "128k tokens",
@@ -59,5 +59,46 @@
     "Licensing": "Open weights",
     "API Availability": "MiniMax API platform",
     "Local Deployment": "Weights on Hugging Face"
+  },
+  "claude-opus-5-5": {
+    "Context Window": "200k tokens",
+    "Parameters": "Undisclosed",
+    "Licensing": "Proprietary (Anthropic API, Claude Pro and Team plans)",
+    "API Availability": "Anthropic API, Claude Pro, Team plans",
+    "Local Deployment": "No"
+  },
+  "midjourney": {
+    "Context Window": "Not applicable (image model)",
+    "Parameters": "Undisclosed",
+    "Modality": "Text-to-image, image editing, image-to-video",
+    "Licensing": "Proprietary (subscription)",
+    "API Availability": "No official API",
+    "Local Deployment": "No (web app and Discord)"
+  },
+  "agenta": {
+    "AI steps": "Yes: chat-built agents and automations",
+    "Human checkpoints": "Yes: approvals before consequential actions",
+    "Scheduling": "Yes: cron schedules and app triggers",
+    "Self-host": "Yes: Docker Compose, Kubernetes (beta)",
+    "Free tier": "Yes: free self-hosted; Agenta Cloud Hobby (75 credits/day)"
+  },
+  "coze": {
+    "Integrations": "Plugin catalog (Google, YouTube, GitHub, Twitter); Discord, Telegram, and web embeds",
+    "AI steps": "Yes: multi-agent workflows and plugins",
+    "Self-host": "Limited: enterprise self-hosting options",
+    "Free tier": "Yes: free tier for basic bot creation and plugin runs"
+  },
+  "langgraph": {
+    "SDKs": "Python (LangChain ecosystem)",
+    "Model hub": "LangChain ecosystem tools and integrations",
+    "License": "Open source (MIT)",
+    "Free tier": "Yes: free open source; LangGraph Cloud via LangSmith"
+  },
+  "digitalocean-agents": {
+    "SDKs": "Configuration files and Git-connected pipelines",
+    "Local inference": "No (managed cloud hosting)",
+    "GPU scaling": "Yes: managed compute on Droplet and App Platform tiers",
+    "License": "Proprietary managed service",
+    "Free tier": "No: paid, from about $12 per month"
   }
 }

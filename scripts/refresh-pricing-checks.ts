@@ -169,11 +169,9 @@ if (confirmed.length > 0) {
   const sql = [
     "-- Pricing-trust refresh: pricing re-verified against each vendor's own site",
     `-- generated ${new Date(NOW).toISOString()}`,
-    "PRAGMA foreign_keys=OFF;",
     ...confirmed.map(
       (c) => `UPDATE tools SET pricing_checked_at = ${NOW} WHERE slug = '${c.slug}' AND status = 'live';`
     ),
-    "COMMIT;",
   ].join("\n");
   writeFileSync("db/refresh-pricing-out.sql", sql + "\n");
   console.log("wrote db/refresh-pricing-out.sql (apply to prod D1 with wrangler)");

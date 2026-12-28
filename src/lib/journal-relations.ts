@@ -63,7 +63,84 @@ export const CURATED_JOURNAL_ARTICLES = [
     readingMinutes: 6,
     referencedTools: ["haiku-5-5", "claude", "chatgpt"],
   },
+  {
+    slug: "state-of-ai-tooling-december-2026",
+    title: "State of AI tooling: December 2026",
+    pillarId: "ecosystem-updates" as const,
+    excerpt:
+      "A look at the 20 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
+    category: "Ecosystem",
+    readingMinutes: 6,
+    referencedTools: [
+      "gpt-6-3-astra",
+      "gpt-6-2-astra",
+      "nano-banana-3",
+      "muse-wonder",
+      "gemini-4-carbon",
+      "gemini-4-argon",
+      "agenta",
+      "gpt-6-2-sol",
+      "muse-ember-1-1",
+      "strands-agents",
+      "bedrock-agentcore",
+      "cloudflare-clef",
+      "nova-2-5-sonic",
+      "azure-ai-speech-llm",
+      "genie-4",
+      "embeddinggemma-2",
+      "nemotron-3-5-bolt-e4b",
+      "nemotron-3-5-super-vl",
+      "lfm3",
+      "gpt-6-1-terra",
+    ],
+  },
 ];
+
+/**
+ * Category landing pages that should surface a Journal callout. Keeps the
+ * December 2026 ecosystem review one hop from the categories it covers.
+ */
+export const CATEGORY_JOURNAL_LINKS: Record<
+  string,
+  { slug: string; title: string; excerpt: string; readingMinutes: number }[]
+> = {
+  "ai-models": [
+    {
+      slug: "state-of-ai-tooling-december-2026",
+      title: "State of AI tooling: December 2026",
+      excerpt:
+        "Flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes from the 20 tools added in December 2026.",
+      readingMinutes: 6,
+    },
+  ],
+  automation: [
+    {
+      slug: "state-of-ai-tooling-december-2026",
+      title: "State of AI tooling: December 2026",
+      excerpt:
+        "How Agenta, Bedrock AgentCore, and Strands Agents fit the production agent stack, plus the month's model pricing.",
+      readingMinutes: 6,
+    },
+  ],
+  "dev-platforms": [
+    {
+      slug: "state-of-ai-tooling-december-2026",
+      title: "State of AI tooling: December 2026",
+      excerpt:
+        "Agent runtimes, harnesses, and the December 2026 model releases that change what you pay per token.",
+      readingMinutes: 6,
+    },
+  ],
+  "generative-content": [
+    {
+      slug: "state-of-ai-tooling-december-2026",
+      title: "State of AI tooling: December 2026",
+      excerpt:
+        "Nano Banana 3 turns image editing into a layer workflow, and what that changes for per-image costs from 1K to 8K.",
+      readingMinutes: 6,
+    },
+  ],
+};
 
 /**
  * Returns all Journal guides, evaluations, and category guides relevant to a given tool.

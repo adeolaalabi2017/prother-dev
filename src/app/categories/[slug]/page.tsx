@@ -14,6 +14,7 @@ import { shadowCategoryDetail } from "@/lib/data";
 import { ToolLogo } from "@/components/prother/tool-logo";
 import { ToolDecisionCard } from "@/components/prother/tool-card";
 import { guideFor } from "@/lib/category-guides";
+import { CATEGORY_JOURNAL_LINKS } from "@/lib/journal-relations";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 
 /**
@@ -405,6 +406,43 @@ export default async function CategoryPage({ params }: Params) {
                 </div>
               )}
             </div>
+          )}
+
+          {/* Journal callout: the latest editorial tied to this category */}
+          {(CATEGORY_JOURNAL_LINKS[category.slug]?.length ?? 0) > 0 && (
+            <section
+              aria-label={`From the Journal: ${category.name}`}
+              className="mt-16 border-t border-white/10 pt-10"
+            >
+              <p className="font-mono text-xs font-semibold tracking-[0.25em] text-ember uppercase">
+                From the Journal
+              </p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {CATEGORY_JOURNAL_LINKS[category.slug]!.map((post) => (
+                  <Link
+                    key={post.slug}
+                    href={`/journal/${post.slug}`}
+                    className="group flex flex-col justify-between rounded-xl border border-white/10 bg-white/[0.02] p-5 transition-colors hover:border-ember/40 hover:bg-white/[0.04]"
+                  >
+                    <div>
+                      <span className="font-mono text-[10px] tracking-wider text-white/45 uppercase">
+                        {post.readingMinutes} min read
+                      </span>
+                      <h2 className="mt-2 text-lg font-semibold text-white transition-colors group-hover:text-ember">
+                        {post.title}
+                      </h2>
+                      <p className="mt-2 text-sm leading-relaxed text-white/60">
+                        {post.excerpt}
+                      </p>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1 font-mono text-xs tracking-wider text-ember uppercase">
+                      Read the guide
+                      <ArrowUpRight className="size-3" aria-hidden />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
           )}
 
           {/* Cross-links - the directory stays one hop away */}
