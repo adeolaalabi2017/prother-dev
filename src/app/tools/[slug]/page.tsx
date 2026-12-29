@@ -28,6 +28,8 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
 import { getGithubStats, formatCompact } from "@/lib/github";
 import { getToolInstallInfo } from "@/lib/tool-install";
 import { getGuidesForTool } from "@/lib/journal-relations";
+import { QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
+import { relatedLinksFor, toolSeoOverride } from "@/lib/seo-quick-wins";
 import { getD1 } from "@/lib/d1/client";
 import { tools } from "@/lib/d1/schema";
 import { eq } from "drizzle-orm";
@@ -237,11 +239,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const tool = bundle?.tool;
   if (!tool || tool.status !== "live") notFound();
 
-  const title = `${tool.name} - ${tool.tagline} | Prother`;
-  const description = clamp(
-    `Listed on Prother - ${tool.category.name} - ${pricingLine(tool.pricingModel, tool.startingPrice)}. ${tool.description || tool.tagline}`,
-    160,
-  );
+  const override = toolSeoOverride(slug);
+  const title = override?.title ?? `${tool.name} - ${tool.tagline} | Prother`;
+  const description =
+    override?.description ??
+    clamp(
+      `Listed on Prother - ${tool.category.name} - ${pricingLine(tool.pricingModel, tool.startingPrice)}. ${tool.description || tool.tagline}`,
+      160,
+    );
   const keywords = tool.tags
     .split("|")
     .map((t) => t.trim())
@@ -333,6 +338,8 @@ export default async function ToolPage({ params }: Params) {
   if (!bundle || !bundle.tool || bundle.tool.status !== "live") notFound();
   const tool = bundle.tool;
   const name = tool.name;
+  const seoOverride = toolSeoOverride(tool.slug);
+  const relatedLinks = relatedLinksFor("tool", tool.slug);
 
   const [stats, reviews, mediaMap, editorialMap, categoryToolCount] = [
     bundle.stats,
@@ -617,6 +624,10 @@ export default async function ToolPage({ params }: Params) {
             </>
           )}
         </dl>
+
+        {seoOverride?.quickAnswer && (
+          <QuickAnswerCard answer={seoOverride.quickAnswer} />
+        )}
 
         {/* Screenshots */}
         {screenshots.length > 0 && (
@@ -953,6 +964,10 @@ export default async function ToolPage({ params }: Params) {
                   </div>
                 )}
               </section>
+            )}
+
+            {relatedLinks.length > 0 && (
+              <RelatedLinksBlock links={relatedLinks} />
             )}
 
             {tags.length > 0 && (

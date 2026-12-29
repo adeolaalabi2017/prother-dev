@@ -15,6 +15,8 @@ import { shadowBlogDetail } from "@/lib/data";
 import { safeJsonLd } from "@/lib/safe-json-ld";
 import { extractDirectoryConnections } from "@/lib/journal-relations";
 import { JournalDirectoryBridge } from "@/components/prother/journal-directory-bridge";
+import { QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
+import { postSeoOverride, relatedLinksFor } from "@/lib/seo-quick-wins";
 
 // Prerendered at build time: one page per published post.
 export async function generateStaticParams() {
@@ -49,8 +51,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const post = await getPublishedPost(slug);
   if (!post) return {};
 
-  const title = post.seoTitle || `${post.title} | Prother Journal`;
-  const description = clamp(post.seoDescription || post.excerpt, 200);
+  const override = postSeoOverride(slug);
+  const title = override?.title ?? (post.seoTitle || `${post.title} | Prother Journal`);
+  const description = clamp(override?.description ?? (post.seoDescription || post.excerpt), 200);
   return {
     title,
     description,
@@ -94,6 +97,8 @@ export default async function JournalArticlePage({ params }: Params) {
   if (!post) notFound();
 
   const html = renderMarkdown(post.body);
+  const postOverride = postSeoOverride(post.slug);
+  const postRelatedLinks = relatedLinksFor("post", post.slug);
   const tags = post.tags ? post.tags.split("|").filter(Boolean) : [];
   // Cover ships on the post row (no raw-SQL merge needed).
   const coverUrl = post.coverUrl ?? null;
@@ -196,12 +201,20 @@ export default async function JournalArticlePage({ params }: Params) {
           dangerouslySetInnerHTML={{ __html: html }}
         />
 
+        {postOverride?.quickAnswer && (
+          <QuickAnswerCard answer={postOverride.quickAnswer} />
+        )}
+
         {/* Connected Directory Entities & Spec Hub */}
         <JournalDirectoryBridge
           toolSlugs={directoryConnections.toolSlugs}
           comparisonSlugs={directoryConnections.comparisonSlugs}
           categorySlug={directoryConnections.categorySlug}
         />
+
+        {postRelatedLinks.length > 0 && (
+          <RelatedLinksBlock links={postRelatedLinks} />
+        )}
 
         {/* tags */}
         {tags.length > 0 && (

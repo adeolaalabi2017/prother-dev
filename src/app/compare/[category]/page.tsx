@@ -17,6 +17,8 @@ import {
 } from "@/lib/data";
 import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
 import { showdownEditorialFor } from "@/lib/showdown-editorial";
+import { QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
+import { compareSeoOverride, relatedLinksFor } from "@/lib/seo-quick-wins";
 import { compareIntroFor } from "@/lib/compare-intros";
 import { cn } from "@/lib/utils";
 import { safeJsonLd } from "@/lib/safe-json-ld";
@@ -234,9 +236,14 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     }
 
     const canonicalPair = [slugA, slugB].sort().join("-vs-");
-    const title = `${res.a.name} vs ${res.b.name}: Side-by-Side Comparison | Prother`;
-    const metaMatrix = await getMatrix(res.a.category.slug, [slugA, slugB]);
-    const description = vsMetaDescription(res.a, res.b, metaMatrix);
+    const override = compareSeoOverride(canonicalPair);
+    const title =
+      override?.title ??
+      `${res.a.name} vs ${res.b.name}: Side-by-Side Comparison | Prother`;
+    const metaMatrix = override ? null : await getMatrix(res.a.category.slug, [slugA, slugB]);
+    const description =
+      override?.description ??
+      vsMetaDescription(res.a, res.b, metaMatrix!);
 
     return {
       title,
@@ -300,6 +307,9 @@ export default async function CompareCategoryPage({ params }: Params) {
     const targetCategory = toolA.category.slug;
     const initialMatrix = await getMatrix(targetCategory, [slugA, slugB]);
     const editorial = showdownEditorialFor(slugA, slugB);
+    const canonicalCompareSlug = [toolA.slug, toolB.slug].sort().join("-vs-");
+    const compareOverride = compareSeoOverride(canonicalCompareSlug);
+    const compareRelatedLinks = relatedLinksFor("compare", canonicalCompareSlug);
     // Editorial prose is stored in canonical (sorted) order; the page may be
     // opened at either ordering, so map the sides onto what is displayed.
     const edFirst = editorial
@@ -689,6 +699,10 @@ export default async function CompareCategoryPage({ params }: Params) {
             </div>
           </section>
 
+          {compareOverride?.quickAnswer && (
+            <QuickAnswerCard answer={compareOverride.quickAnswer} />
+          )}
+
           {/* Interactive Feature Matrix */}
           <section aria-label="Feature Matrix" className="mt-14 space-y-4">
             <div>
@@ -827,6 +841,10 @@ export default async function CompareCategoryPage({ params }: Params) {
                 {editorial.note}
               </p>
             </section>
+          )}
+
+          {compareRelatedLinks.length > 0 && (
+            <RelatedLinksBlock links={compareRelatedLinks} />
           )}
 
           {/* Popular Comparisons */}
