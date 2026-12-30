@@ -40,6 +40,7 @@ const COLS: { title: string; links: FooterLink[] }[] = [
     title: "Company",
     links: [
       { label: "About", href: "/about" },
+      { label: "Submit a tool", href: "/submit" },
       { label: "Contact", href: "mailto:contact@prother.dev", external: true },
       { label: "Support", href: "https://paystack.shop/pay/o3z84xcnhp", external: true, newTab: true },
       { label: "Privacy", href: "/privacy" },
@@ -99,7 +100,15 @@ export function SiteFooter() {
                 Prother
               </span>
             </div>
-            <p className="mt-3 max-w-xs text-sm text-white/50">{tagline}</p>
+            <p className="mt-3 max-w-xs text-sm text-white/50">
+              <Link
+                href="/about"
+                className="font-medium text-white/75 transition-colors hover:text-ember"
+              >
+                Prother AI tools directory
+              </Link>
+              <span className="mt-1 block">{tagline}</span>
+            </p>
             <p className="mt-4 font-mono text-xs text-white/55">
               @PROTHER_DEV · PROTHER.DEV
             </p>

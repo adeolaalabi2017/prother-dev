@@ -28,7 +28,7 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
 import { getGithubStats, formatCompact } from "@/lib/github";
 import { getToolInstallInfo } from "@/lib/tool-install";
 import { getGuidesForTool } from "@/lib/journal-relations";
-import { QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
+import { DeepDiveSections, QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
 import { relatedLinksFor, toolSeoOverride } from "@/lib/seo-quick-wins";
 import { getD1 } from "@/lib/d1/client";
 import { tools } from "@/lib/d1/schema";
@@ -340,6 +340,19 @@ export default async function ToolPage({ params }: Params) {
   const name = tool.name;
   const seoOverride = toolSeoOverride(tool.slug);
   const relatedLinks = relatedLinksFor("tool", tool.slug);
+  const toolFaqs = seoOverride?.sections?.flatMap((section) => section.faqs ?? []) ?? [];
+  const faqJsonLd =
+    toolFaqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: toolFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }
+      : null;
 
   const [stats, reviews, mediaMap, editorialMap, categoryToolCount] = [
     bundle.stats,
@@ -490,6 +503,12 @@ export default async function ToolPage({ params }: Params) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(softwareAppJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
 
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <Breadcrumbs
@@ -628,6 +647,8 @@ export default async function ToolPage({ params }: Params) {
         {seoOverride?.quickAnswer && (
           <QuickAnswerCard answer={seoOverride.quickAnswer} />
         )}
+
+        <DeepDiveSections sections={seoOverride?.sections} />
 
         {/* Screenshots */}
         {screenshots.length > 0 && (

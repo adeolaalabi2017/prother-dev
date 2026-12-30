@@ -24,9 +24,27 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
  * overlay stack - those entities all have real canonical routes now.
  */
 export const metadata: Metadata = {
+  title: { absolute: "Prother: AI Tools Directory & Comparisons" },
+  description:
+    "Prother is a curated AI tools directory for comparing AI models, agents, and developer tools. Honest pricing, verified specs, and side-by-side comparisons.",
   alternates: {
     canonical: "/",
     types: { "application/rss+xml": "/rss.xml" },
+  },
+  openGraph: {
+    title: "Prother: AI Tools Directory & Comparisons",
+    description:
+      "Prother is a curated AI tools directory for comparing AI models, agents, and developer tools. Honest pricing, verified specs, and side-by-side comparisons.",
+    siteName: "Prother",
+    type: "website",
+    images: [{ url: "/og/site.png", width: 1200, height: 630 }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Prother: AI Tools Directory & Comparisons",
+    description:
+      "Prother is a curated AI tools directory for comparing AI models, agents, and developer tools. Honest pricing, verified specs, and side-by-side comparisons.",
+    images: ["/og/site.png"],
   },
 };
 
@@ -409,6 +427,44 @@ function JournalSection({ posts }: { posts: HomeJournalPost[] }) {
   );
 }
 
+function BrandAnswer() {
+  return (
+    <section aria-label="About Prother" className="mx-auto max-w-6xl px-4 pb-2 sm:px-6">
+      <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-6 sm:p-8">
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">
+          Prother AI tools directory
+        </p>
+        <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white">
+          What is Prother?
+        </h2>
+        <p className="mt-3 max-w-4xl text-[15px] leading-relaxed text-white/75">
+          Prother is a human-curated AI tools directory for finding and comparing
+          AI models, agents, and developer tools. Every listing is selected by
+          editors against six published standards, with verified specs, honest
+          pricing labels, and side-by-side comparisons. There are no open
+          submissions, no paid rankings, and no account required.
+        </p>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {[
+            { href: "/about", label: "How Prother works" },
+            { href: "/tools", label: "Browse all AI tools" },
+            { href: "/compare", label: "Compare tools" },
+            { href: "/topics/coding", label: "AI coding assistants" },
+          ].map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-white/75 transition-colors hover:border-ember/40 hover:text-ember"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /** Homepage entity graph: WebSite + Organization (brand identity for the
  *  knowledge panel). The SearchAction is honest: /tools search runs
  *  client-side over the baked catalog with server-rendered results for the
@@ -424,7 +480,7 @@ export default async function Page() {
         url: `${base}/`,
         name: "Prother",
         description:
-          "Search and discovery for AI products and tools: a curated directory with honest pricing, reviews, and side-by-side comparisons.",
+          "Prother is a human-curated AI tools directory for finding and comparing AI models, agents, and developer tools with honest pricing and side-by-side comparisons.",
         publisher: { "@id": `${base}/#organization` },
         inLanguage: "en",
         potentialAction: {
@@ -448,7 +504,7 @@ export default async function Page() {
           height: 630,
         },
         description:
-          "Prother is a curated search and discovery directory for AI products and tools.",
+          "Prother is a curated AI tools directory for AI products, models, agents, and developer tools.",
       },
     ],
   };
@@ -470,6 +526,8 @@ export default async function Page() {
       />
       {/* 01 Hero + search: explain value and start discovery */}
       <Hero initialStats={siteData.stats} initialSettings={siteData.settings} />
+
+      <BrandAnswer />
 
       {/* 02 Browse by task: help users who don't know what to search for */}
       <IntentPath counts={tagCounts} />

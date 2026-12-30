@@ -7,7 +7,6 @@
 /api/og                /og/site.png      301
 /api/badge/*           /badges/:splat.svg 301
 /api/rss               /rss.xml          301
-/submit                /about            301
 /forums                /journal          301
 /forums/*              /journal          301
 /profile               /                 301

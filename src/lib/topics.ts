@@ -34,15 +34,15 @@ export const TOPICS: TopicDefinition[] = [
   },
   {
     slug: "coding",
-    name: "AI Coding Assistants & IDEs",
+    name: "AI Coding Assistants & Agents",
     tag: "coding",
     emoji: "💻",
     tagline: "Autonomous coding agents, AI code completion, and developer IDEs",
-    h1: "Best AI Coding Assistants & Tools",
+    h1: "Best AI Coding Assistants & Agents",
     blurb:
-      "Compare the top AI code assistants, autonomous agentic CLI tools, and next-generation IDEs built to accelerate software development.",
+      "Compare AI coding assistants, AI coding agents, and AI code IDEs using verified pricing, editor support, and autonomy. Find the right coding agent for your workflow.",
     metaDescription:
-      "Compare the best AI coding assistants, agents, and IDEs like Cursor, Windsurf, Aider, and Cline on Prother.",
+      "Compare the best AI coding assistants and AI coding agents for every workflow: AI code IDE, terminal agent, and open-source coder tools.",
   },
   {
     slug: "agents",

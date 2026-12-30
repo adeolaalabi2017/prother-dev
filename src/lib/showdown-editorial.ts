@@ -76,6 +76,18 @@ const ENTRIES: ShowdownEditorial[] = [
         q: "How do they handle my own files?",
         a: "Both take uploads. ChatGPT pairs file uploads with a Python runtime, so a spreadsheet becomes a followable analysis with charts, and it connects to Google Drive and Microsoft 365. Claude folds files into Projects so standing context persists across sessions, and its roughly 200,000-token window reads a long report whole instead of in slices.",
       },
+      {
+        q: "Is Claude better than ChatGPT?",
+        a: "It depends on the task. Claude is stronger for long-context reading, whole-codebase reasoning, and long-form writing, with roughly 200,000 tokens per session and Projects for persistent context. ChatGPT is stronger for everyday breadth: voice, images, file analysis with Python, browsing, and custom GPTs. Match the assistant to the work rather than treating one as universally better.",
+      },
+      {
+        q: "Which is better for writing, ChatGPT or Claude?",
+        a: "Claude has the stronger reputation on long-form writing and holding instructions across thousands of words, which makes it the pick for reports, briefs, and long drafts. ChatGPT's Canvas gives you a side-by-side surface for drafting and editing, and its GPT Store adds custom writing assistants. Both can handle everyday editing; the gap shows up on long, context-heavy documents.",
+      },
+      {
+        q: "Can I use ChatGPT and Claude together?",
+        a: "Yes. A sensible split is ChatGPT for quick everyday questions, images, voice, and spreadsheet analysis, and Claude for long documents, codebase reasoning, and sustained writing. Each paid tier lists at $20 per month, so test both on your own work before paying for two subscriptions.",
+      },
     ],
     related: [
       "chatgpt-vs-gemini",
@@ -124,6 +136,18 @@ const ENTRIES: ShowdownEditorial[] = [
       {
         q: "Which handles long documents better?",
         a: "It splits by the job: ChatGPT is the stronger editor for producing and reworking long text (Canvas exists for exactly that), while Perplexity is the better tool for researching and summarizing documents through Deep Research and its file features. Draft in one, verify sources in the other.",
+      },
+      {
+        q: "Is Perplexity better than ChatGPT?",
+        a: "Only for research with checkable sources. Perplexity returns inline citations, focus modes, and Deep Research reports, and its listing notes that long-form writing and coding are stronger in full chat assistants. ChatGPT is the better choice for creating documents, code, images, and spreadsheet analysis.",
+      },
+      {
+        q: "Can I use Perplexity and ChatGPT together?",
+        a: "Yes. A practical split is to verify facts and scope a topic in Perplexity, then draft, edit, code, or build in ChatGPT. Both paid tiers list at $20 per month, and both have free tiers you can test first.",
+      },
+      {
+        q: "Does ChatGPT cite sources like Perplexity?",
+        a: "ChatGPT can browse the web, but Perplexity's listing makes live citations the core product: every response ships with numbered inline sources and focus modes. If verifiable citations are the requirement, start with Perplexity.",
       },
     ],
     related: ["chatgpt-vs-claude", "chatgpt-vs-deepseek", "chatgpt-vs-gemini"],
@@ -264,6 +288,62 @@ const ENTRIES: ShowdownEditorial[] = [
       },
     ],
     related: ["lm-studio-vs-ollama", "ollama-vs-vllm"],
+  },
+  {
+    slug: "ollama-vs-vllm",
+    firstToolSlug: "ollama",
+    secondToolSlug: "vllm",
+    note:
+      "About this comparison: pricing, licensing (MIT for Ollama and Apache 2.0 for vLLM), and deployment claims come from the verified Prother listings for both tools. No throughput benchmark was run for this page; throughput depends on model, quantization, and GPU hardware.",
+    verdict:
+      "These tools share a goal but not a workload. Ollama packages open models into one-command local installs for prototyping, offline use, and single-user development. vLLM is a GPU serving engine built for production throughput, continuous batching, and multi-GPU deployments. Start with Ollama on a laptop; move to vLLM when concurrency and throughput matter.",
+    firstWins:
+      "Ollama wins on simplicity and reach. One command pulls models such as Llama, Mistral, Gemma, Qwen, and DeepSeek; automatic hardware detection and a Modelfile make customization accessible; and it runs on macOS, Linux, and Windows, including Apple Silicon laptops. A local OpenAI-compatible API lets existing SDK code point at localhost, and third-party chat front ends cover the interface.",
+    secondWins:
+      "vLLM wins on production serving. PagedAttention reduces KV-cache fragmentation so larger batches fit in GPU memory, continuous batching raises concurrent throughput, and distributed tensor and pipeline parallelism spreads 70B+ models across multiple GPUs. It also supports AWQ, GPTQ, and FP8 quantization and ships an OpenAI-compatible HTTP server.",
+    chooseFirst: [
+      "You want to run models locally on a laptop or workstation with minimal setup",
+      "Your work is prototyping, offline use, or private experiments on confidential text",
+      "You want one-command model downloads across macOS, Linux, and Windows",
+      "You need a local OpenAI-compatible endpoint for development",
+    ],
+    chooseSecond: [
+      "You are serving open-weight models to many concurrent users",
+      "You have NVIDIA CUDA GPUs and can manage the environment",
+      "You need multi-GPU or multi-node scaling for large models",
+      "You want continuous batching and quantization options such as AWQ, GPTQ, or FP8",
+    ],
+    faq: [
+      {
+        q: "What is the main difference between Ollama and vLLM?",
+        a: "Ollama is a local model runner for developers: one-command downloads, automatic hardware detection, and a local API for prototypers on macOS, Linux, and Windows. vLLM is a production serving engine for NVIDIA GPUs, built around PagedAttention, continuous batching, and multi-GPU scaling. The first optimizes for ease of use; the second for throughput under concurrency.",
+      },
+      {
+        q: "Is Ollama good enough for production?",
+        a: "Ollama's own listing says it is not designed for high-concurrency production serving. Its strengths are local prototyping, privacy, offline work, and one-command setup. For many concurrent requests on GPU hardware, vLLM is the tool built for that job.",
+      },
+      {
+        q: "Do I need a GPU for Ollama or vLLM?",
+        a: "Ollama runs on CPU or GPU and accelerates on Apple Silicon, but model size and speed depend on your hardware. vLLM's listing targets dedicated GPU hardware with CUDA, so plan on NVIDIA GPUs and environment management for production deployments.",
+      },
+      {
+        q: "Can I use the same model with both?",
+        a: "Both serve popular open-weight model families such as Llama and Qwen, and both expose OpenAI-compatible endpoints so application code can switch. Check the listing for supported formats: Ollama's registry focuses on GGUF models, while vLLM lists AWQ, GPTQ, and compatible open-weight checkpoints.",
+      },
+      {
+        q: "Are Ollama and vLLM free?",
+        a: "Yes. Ollama is MIT licensed and vLLM is Apache 2.0; both are listed as open source on Prother, and you pay only for your own hardware or cloud compute.",
+      },
+      {
+        q: "Which is better for local AI on a Mac?",
+        a: "Ollama. Its listing highlights Apple Silicon support and one-command local setup. vLLM's listing targets CUDA GPUs and distributed serving, so a Mac is not its target environment.",
+      },
+    ],
+    related: [
+      "lm-studio-vs-ollama",
+      "deepseek-harness-vs-lm-studio",
+      "groq-vs-vllm",
+    ],
   },
   {
     slug: "claude-opus-5-5-vs-gpt-6-3-astra",

@@ -5,6 +5,7 @@
 - [All AI Tools](https://prother.dev/tools): Browse the full curated catalog of AI tools
 - [Compare Tools](https://prother.dev/compare): Side-by-side matrix of features, pricing, and ratings
 - [Topics & Stacks](https://prother.dev/topics): Intent-based discovery hubs
+- [Submit a Tool](https://prother.dev/submit): How Prother handles tool suggestions and listing corrections
 - [Editorial Standards](https://prother.dev/about#standards): The six published quality standards required for directory indexing
 - [Journal](https://prother.dev/journal): Editorial deep dives, analysis, and AI ecosystem guides
 - [Best AI Tools December 2026](https://prother.dev/best-ai-tools-december-2026): Hub for the 20 tools added in December 2026, the December review, and new head-to-head comparisons

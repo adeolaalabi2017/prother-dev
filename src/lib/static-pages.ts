@@ -34,7 +34,7 @@ const CONTACT = "makers@prother.dev";
 export const DEFAULT_PAGES: Record<StaticPageKey, StaticPageCopy> = {
   "page.about": {
     kicker: "About Prother",
-    title: "Find the right AI tool.",
+    title: "Prother: the curated AI tools directory.",
     intro:
       "Prother is a human-curated directory for AI products and tools. We do not accept open submissions: every tool is selected and reviewed by our editors against six published standards, organized into 8 categories, and presented with honest pricing and side-by-side comparisons.",
     sections: [], // rich section components render below

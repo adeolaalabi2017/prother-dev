@@ -11,29 +11,30 @@ import { safeJsonLd } from "@/lib/safe-json-ld";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "About Prother, the AI tools directory",
+  title: "About Prother: Curated AI Tools Directory & Standards",
   description:
-    "How Prother works: a human-curated search and discovery directory for AI tools, with 8 categories, six published listing standards, and verified specs. No open submissions, no pay-to-win.",
+    "Prother is a human-curated AI tools directory with 8 categories, six published listing standards, and verified specs. No open submissions and no pay-to-win.",
   keywords: [
     "About Prother",
+    "Prother AI tools directory",
     "AI tools directory",
     "AI tool discovery",
     "search AI tools",
     "listing standards",
   ],
   openGraph: {
-    title: "About Prother, the AI tools directory",
+    title: "About Prother: Curated AI Tools Directory & Standards",
     description:
-      "A human-curated search and discovery directory for AI tools: 8 categories, six published listing standards, and verified specs.",
+      "Prother is a human-curated AI tools directory for AI models, agents, and developer tools: 8 categories, six published standards, and verified specs.",
     siteName: "Prother",
     type: "website",
     images: [{ url: "/og/site.png", width: 1200, height: 630 }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "About Prother, the AI tools directory",
+    title: "About Prother: Curated AI Tools Directory & Standards",
     description:
-      "A human-curated search and discovery directory for AI tools: 8 categories, six published listing standards, and verified specs.",
+      "Prother is a human-curated AI tools directory for AI models, agents, and developer tools: 8 categories, six published standards, and verified specs.",
     images: ["/og/site.png"],
   },
 };

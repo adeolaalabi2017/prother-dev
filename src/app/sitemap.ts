@@ -12,8 +12,9 @@ import { TOPICS } from "@/lib/topics";
  * category pages (/categories/[slug]), published journal posts (real
  * /journal/[slug] routes + legacy ?post=slug). Tools get
  * honest lastmod dates from their listing date; posts from
- * publishedAt/updatedAt. (Forums and /submit were retired with the static
- * export; thread URLs are excluded in that mode.)
+ * publishedAt/updatedAt. (/submit is a live editorial landing page, while
+ * forums were retired with the static export; thread URLs are excluded in
+ * that mode.)
  *
  * ORDER NOTE: the tool block follows the Convex index scan order, which
  * differs from the old SQLite rowid order - but the URL SET is identical
@@ -138,6 +139,7 @@ function buildSitemap(
       priority: 0.9,
     },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${base}/submit`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${base}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${base}/terms`, changeFrequency: "yearly", priority: 0.3 },
   ];

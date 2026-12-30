@@ -13,12 +13,27 @@ export type QuickAnswer = {
   points: string[];
 };
 
+export type AnswerFaq = {
+  q: string;
+  a: string;
+};
+
+/** Direct-answer section rendered below the quick answer card. */
+export type ContentSection = {
+  heading: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  faqs?: AnswerFaq[];
+  links?: { href: string; anchor: string }[];
+};
+
 export type SeoOverride = {
   /** Full metadata title, including the site suffix. */
   title: string;
   /** Meta description, kept within 160 characters. */
   description: string;
   quickAnswer?: QuickAnswer;
+  sections?: ContentSection[];
 };
 
 export type RelatedLink = {
@@ -159,6 +174,150 @@ export const TOOL_OVERRIDES: Record<string, SeoOverride> = {
       ],
     },
   },
+  polymer: {
+    title: "Polymer: Spreadsheet to AI Search App Builder | Prother",
+    description:
+      "Polymer turns a CSV or spreadsheet into a searchable, shareable data app with BI boards, charts, filters, and conversational analysis. Free trial.",
+    quickAnswer: {
+      heading: "What is Polymer?",
+      lead:
+        "Polymer is a no-code analytics tool that turns a CSV, Excel sheet, or connected data source into a searchable, shareable web app. It builds interactive views with charts, filters, and embedded BI boards, so non-analysts can explore data without a warehouse or BI stack.",
+      points: [
+        "Auto-generated dashboards and charts from spreadsheets and connectors",
+        "Conversational asking surfaces trends, segments, and outliers in plain language",
+        "No-code workflow with connectors plus CSV uploads; no SQL required",
+        "Freemium: free trial, then tiered monthly plans; verify current limits on the vendor site",
+      ],
+    },
+    sections: [
+      {
+        heading: "Polymer development software: what it does",
+        paragraphs: [
+          "Polymer is best understood as a no-code data app and analytics platform rather than a traditional software development kit. It takes a spreadsheet or connected data source and generates a searchable, filterable app with BI boards, so sales, marketing, and e-commerce teams can share live analysis without standing up a warehouse.",
+          "For teams comparing development software, the distinction matters: Polymer does not claim to be a governed BI layer or a code-first notebook. Its listing notes limits on row-level modeling and versioning, and says very large datasets strain performance compared with warehouse tools. Pick it when the job is turning a spreadsheet into a self-serve app quickly; pick a warehouse-first or code-driven tool when governance and SQL modeling are the core requirements.",
+        ],
+        bullets: [
+          "Best for: turning spreadsheet exports into interactive, shareable data apps",
+          "Built in: auto-generated boards, filters, charts, and conversational analysis",
+          "Watch out: tiers and limits change often, and messy source data needs cleanup first",
+        ],
+        links: [
+          { href: "/tools/hex", anchor: "Hex" },
+          { href: "/tools/tableau-pulse", anchor: "Tableau Pulse" },
+          { href: "/topics", anchor: "Browse AI tool topics" },
+        ],
+      },
+    ],
+  },
+  "amazon-rekognition": {
+    title: "Amazon Rekognition: AWS Image & Video Analysis API | Prother",
+    description:
+      "Amazon Rekognition is AWS's managed computer vision API for labels, OCR, face search, moderation, and Custom Labels. Pay per image or video minute.",
+    quickAnswer: {
+      heading: "What is Amazon Rekognition?",
+      lead:
+        "Amazon Rekognition is AWS's fully managed computer vision service for images and video. Its APIs cover object and scene labels, text OCR, face detection and search, content moderation, celebrity recognition, PPE detection, and Custom Labels trained on your own examples.",
+      points: [
+        "Image APIs: labels, text, faces, moderation, PPE, and Custom Labels",
+        "Video APIs: person and object tracking, face and text detection, and moderation on stored or streaming footage",
+        "Pricing: pay as you go per image or video minute; many features include a 12-month free tier for new AWS accounts",
+        "Integrates with S3, Lambda, IAM, Kinesis Video Streams, and AWS Panorama for edge deployment",
+      ],
+    },
+    sections: [
+      {
+        heading: "Amazon Rekognition pricing and use cases",
+        paragraphs: [
+          "Rekognition is priced pay as you go, per image and per video minute. The Prother listing notes that many features carry a free tier for the first 12 months of a new AWS account. Check AWS's current price list before committing a production pipeline, because video analysis costs accumulate quickly at high volume.",
+          "Typical uses come straight from the listing: moderating user-generated uploads, comparing a selfie against an ID photo or stored collection for onboarding, running OCR over S3 documents through Lambda, and flagging missing safety gear on camera footage.",
+        ],
+        bullets: [
+          "Custom Labels: train domain-specific image models without writing model code",
+          "Edge deployment: via AWS Panorama",
+          "Real-time video: yes, through Kinesis Video Streams",
+          "Trade-offs: AWS lock-in, biometric privacy obligations, and usage costs that grow with video volume",
+        ],
+        links: [
+          { href: "/tools/google-cloud-vision", anchor: "Google Cloud Vision" },
+          { href: "/tools/clarifai", anchor: "Clarifai" },
+          { href: "/tools/roboflow", anchor: "Roboflow" },
+        ],
+      },
+    ],
+  },
+  "google-flow-music": {
+    title: "Google Flow Music: AI Music Generator & Licensing | Prother",
+    description:
+      "Google Flow Music generates royalty-free tracks, sound effects, and stem exports from prompts. Free trial credits; paid plans add full commercial licensing.",
+    quickAnswer: {
+      heading: "What is Google Flow Music?",
+      lead:
+        "Google Flow Music is a generative audio workspace for creating instrumental tracks, vocal arrangements, sound effects, and separated stems from text prompts. It gives creators control over tempo, key, instrumentation, and structure for video, podcast, and game soundtracks.",
+      points: [
+        "Audio output: music, sound effects, and stem export",
+        "Style controls: tempo, key, instrumentation, and stem separation",
+        "Commercial licensing: free trial credits; paid subscriptions unlock full commercial licensing and stem exports",
+        "Best for video creators, game developers, and podcasters who need royalty-free background music",
+      ],
+    },
+    sections: [
+      {
+        heading: "Can I use Flow Music commercially?",
+        paragraphs: [
+          "The Prother listing states that Google Flow Music includes free generation credits, while monthly subscriptions unlock full commercial licensing and stem exports. Its feature sheet lists royalty-free tracks and full commercial licensing via subscription.",
+          "If you plan to publish or monetize videos, games, or client work, confirm the current subscription terms and license scope on the official site before you release the track. Licensing terms can change, and the free trial is not listed as a commercial license.",
+        ],
+        bullets: [
+          "Royalty-free tracks: listed for the platform",
+          "Full commercial licensing: tied to paid subscriptions on the listing",
+          "Stem exports: listed as part of the paid workflow",
+          "Verify current terms: check the official site before commercial release",
+        ],
+        links: [
+          { href: "/tools/suno", anchor: "Suno" },
+          { href: "/tools/udio", anchor: "Udio" },
+          { href: "/tools/elevenlabs", anchor: "ElevenLabs" },
+        ],
+      },
+    ],
+  },
+  "prompt-library": {
+    title: "Prompt Library: UI Prompts for Vibe Coders | Prother",
+    description:
+      "Prompt Library (VibeUI) is a free collection of 90+ UI structure prompts across 15 categories for vibe coders using Cursor, v0, Claude Code, and Lovable.",
+    quickAnswer: {
+      heading: "What is Prompt Library?",
+      lead:
+        "Prompt Library (VibeUI) is a free collection of copy-paste structure prompts for vibe coders building interfaces with AI tools. The prompts specify layout geometry for screens such as authentication flows, pricing matrices, hero sections, and bento grids, so AI builders produce less generic output.",
+      points: [
+        "90+ free structural prompts across 15 categories",
+        "Built for Cursor, v0, Claude Code, and Lovable",
+        "Focuses on frontend layout and hierarchy, not backend logic",
+        "Bring your own design screenshots or tokens to steer the visual style",
+      ],
+    },
+    sections: [
+      {
+        heading: "UI prompt library for vibe coders",
+        paragraphs: [
+          "A UI prompt library for vibe coders gives AI app builders a repeatable starting point for layout. Instead of typing a vague request and getting generic cards, you paste a prompt that defines the screen structure, then attach your own screenshots or tokens so the assistant fills in your visual style.",
+          "VibeUI's library targets frontend structure only. It is useful for hero sections, feature grids, pricing matrices, authentication screens, and dashboards built in Cursor, v0, Claude Code, or Lovable. It does not cover backend logic, data modeling, or API design, and you still need an AI coding tool to assemble the components.",
+        ],
+        bullets: [
+          "Free to copy: all 90+ prompts across 15 categories",
+          "Output: Tailwind CSS structure for AI builders",
+          "Not included: backend logic, data modeling, or API design",
+          "Works with: Cursor, v0, Claude Code, and Lovable",
+        ],
+        links: [
+          { href: "/tools/cursor", anchor: "Cursor" },
+          { href: "/tools/v0", anchor: "v0" },
+          { href: "/tools/claude-code", anchor: "Claude Code" },
+          { href: "/topics/coding", anchor: "AI coding assistants" },
+        ],
+      },
+    ],
+  },
 };
 
 export const COMPARE_OVERRIDES: Record<string, SeoOverride> = {
@@ -239,6 +398,54 @@ export const COMPARE_OVERRIDES: Record<string, SeoOverride> = {
       ],
     },
   },
+  "ollama-vs-vllm": {
+    title: "Ollama vs vLLM: Local LLM vs Production Serving | Prother",
+    description:
+      "Ollama runs open models locally with one command; vLLM is a high-throughput GPU serving engine built on PagedAttention. Compare both free, open-source tools.",
+    quickAnswer: {
+      heading: "Ollama vs vLLM: the quick answer",
+      lead:
+        "Ollama and vLLM are both free, open-source tools for running open models, but they target different jobs. Ollama is a desktop-friendly CLI and model registry for local development on macOS, Linux, and Windows. vLLM is a GPU serving engine for production workloads that need high throughput and many concurrent requests.",
+      points: [
+        "Pick Ollama for local prototyping, offline use, and one-command model downloads",
+        "Pick vLLM for production APIs, continuous batching, and multi-GPU serving",
+        "Ollama is MIT licensed; vLLM is Apache 2.0; both leave model and hardware costs to you",
+        "Both expose OpenAI-compatible HTTP endpoints, so application code can switch between them",
+      ],
+    },
+  },
+  "chatgpt-vs-claude": {
+    title: "Claude vs ChatGPT: Which AI Assistant Is Better? | Prother",
+    description:
+      "Claude vs ChatGPT: both paid tiers list at $20/mo. Claude targets 200k-token documents and writing; ChatGPT adds voice, images, browsing, and custom GPTs.",
+    quickAnswer: {
+      heading: "Claude vs ChatGPT: the quick answer",
+      lead:
+        "Both assistants list a $20 per month paid tier, but they aim at different work. ChatGPT is the broader everyday assistant with voice, image generation, file analysis, browsing, and custom GPTs. Claude is built for long-context work: roughly 200,000 tokens per session, Projects for standing context, and strong writing and codebase reasoning.",
+      points: [
+        "Pick ChatGPT for range: voice, images, browsing, custom GPTs, and Google Drive or Microsoft 365 integrations",
+        "Pick Claude for long documents, whole-codebase reasoning, and writing quality",
+        "Both paid tiers list at $20/month; Claude's Max plans run $100 to $200 per month",
+        "ChatGPT rate-limits its strongest models on free and Plus; Claude's Pro sessions can hit usage limits",
+      ],
+    },
+  },
+  "chatgpt-vs-perplexity": {
+    title: "Perplexity vs ChatGPT: Answer Engine vs Assistant | Prother",
+    description:
+      "Perplexity is a citation-first answer engine with focus modes; ChatGPT drafts, codes, analyzes files, and generates images. Both paid tiers list at $20/mo.",
+    quickAnswer: {
+      heading: "Perplexity vs ChatGPT: the quick answer",
+      lead:
+        "Perplexity and ChatGPT overlap as chat assistants, but Perplexity is a research answer engine: each response cites live web sources you can check, with focus modes for academic papers, forums, YouTube, or news. ChatGPT is a production assistant for drafting, coding, file analysis, image generation, and custom GPTs.",
+      points: [
+        "Pick Perplexity for fast, checkable answers with inline citations and Deep Research reports",
+        "Pick ChatGPT for creating content: writing, code, images, file analysis, and custom assistants",
+        "Both paid tiers are listed at $20 per month, and both offer free tiers with limits",
+        "Perplexity Pro adds higher limits, file uploads, Deep Research, and Labs",
+      ],
+    },
+  },
 };
 
 export const POST_OVERRIDES: Record<string, SeoOverride> = {
@@ -296,14 +503,17 @@ const TOOL_RELATED: Record<string, RelatedLink[]> = {
   ],
   v0: [
     { href: "/tools/libraries-dev", anchor: "Libraries.dev", note: "Zero-dependency React motion effects for AI interfaces" },
+    { href: "/tools/prompt-library", anchor: "UI prompt library for vibe coders", note: "Free structural UI prompts to pair with v0 generations" },
   ],
   // Reason 1.0
   devin: [
     { href: "/tools/reason-1-0", anchor: "Reason 1.0", note: "Autonomous GitHub coding agent with evidence-backed pull requests" },
     { href: "/tools/xiryn", anchor: "Xiryn GitHub agent", note: "Open-source local AI agent running in an isolated Docker desktop" },
+    { href: "/topics/coding", anchor: "AI coding agents", note: "Compare autonomous coding tools, editors, and terminal agents" },
   ],
   aider: [
     { href: "/tools/reason-1-0", anchor: "Reason 1.0 GitHub agent", note: "Assign GitHub issues and receive reviewed pull requests with recordings and logs" },
+    { href: "/topics/coding", anchor: "AI coding assistants", note: "Compare terminal agents, AI code IDEs, and open-source coding helpers" },
   ],
   openchamber: [
     { href: "/tools/reason-1-0", anchor: "Reason 1.0", note: "Cloud coding agent for GitHub issues with sandboxed test runs" },
@@ -342,13 +552,17 @@ const TOOL_RELATED: Record<string, RelatedLink[]> = {
   ],
   zed: [
     { href: "/compare/conductor-vs-zed", anchor: "Conductor vs Zed", note: "How the Rust editor compares with a parallel AI agent workspace" },
+    { href: "/topics/coding", anchor: "AI coding agents", note: "Compare AI code editors, terminal agents, and autonomous coding tools" },
   ],
   cursor: [
     { href: "/compare/conductor-vs-zed", anchor: "Conductor vs Zed", note: "Agent workspace orchestration compared with an AI code editor" },
+    { href: "/topics/coding", anchor: "AI coding assistants", note: "Compare AI code IDEs, terminal agents, and open-source coding helpers" },
+    { href: "/tools/prompt-library", anchor: "UI prompt library for vibe coders", note: "Free layout prompts for building interfaces in Cursor" },
   ],
   // Emdash vs Ghost Core
   emdash: [
     { href: "/compare/emdash-vs-ghost-core", anchor: "Emdash vs Ghost Core", note: "Parallel coding IDE compared with local AI hardware" },
+    { href: "/topics/coding", anchor: "best AI coding agents", note: "Compare parallel coding environments, editors, and terminal agents" },
   ],
   "ghost-core": [
     { href: "/compare/emdash-vs-ghost-core", anchor: "Emdash vs Ghost Core", note: "Local AI appliance compared with an open-source coding IDE" },
@@ -377,10 +591,12 @@ const TOOL_RELATED: Record<string, RelatedLink[]> = {
   "lm-studio": [
     { href: "/tools/maus-bot", anchor: "Maus Bot", note: "Open-source desktop chat for local models, MCP servers, and agent teams" },
     { href: "/compare/deepseek-harness-vs-lm-studio", anchor: "DeepSeek Harness vs LM Studio", note: "LM Studio for serving local models versus DeepSeek Harness for evaluation" },
+    { href: "/compare/ollama-vs-vllm", anchor: "Ollama vs vLLM", note: "How a desktop local LLM app compares with a production GPU serving engine" },
   ],
   // MiniMax M3.1 Flash
   claude: [
     { href: "/tools/minimax-m3-1-flash", anchor: "MiniMax M3.1 Flash", note: "Low-latency multimodal model with OpenAI-compatible API endpoints" },
+    { href: "/compare/chatgpt-vs-claude", anchor: "Claude vs ChatGPT", note: "Compare long-context work in Claude with ChatGPT's breadth" },
   ],
   deepseek: [
     { href: "/tools/minimax-m3-1-flash", anchor: "MiniMax M3.1 Flash", note: "Fast multimodal coding model with free trial credits" },
@@ -395,6 +611,97 @@ const TOOL_RELATED: Record<string, RelatedLink[]> = {
   // DeepSeek Harness vs LM Studio
   ollama: [
     { href: "/compare/deepseek-harness-vs-lm-studio", anchor: "DeepSeek Harness vs LM Studio", note: "Compare local LLM serving with LM Studio against DeepSeek Harness evaluation" },
+    { href: "/compare/ollama-vs-vllm", anchor: "Ollama vs vLLM", note: "Local one-command model running compared with production GPU serving" },
+  ],
+  // Ollama vs vLLM
+  vllm: [
+    { href: "/compare/ollama-vs-vllm", anchor: "Ollama vs vLLM", note: "Compare local desktop model running with high-throughput GPU serving" },
+  ],
+  // AI coding hub
+  "claude-code": [
+    { href: "/topics/coding", anchor: "best AI coding agents", note: "Compare AI code IDEs, terminal agents, and autonomous coding tools" },
+    { href: "/tools/prompt-library", anchor: "UI prompt library for vibe coders", note: "Free layout prompts to pair with Claude Code builds" },
+  ],
+  windsurf: [
+    { href: "/topics/coding", anchor: "AI coding assistant", note: "Compare AI code IDEs, terminal agents, and open-source coding helpers" },
+  ],
+  "roo-code": [
+    { href: "/topics/coding", anchor: "AI coding agents", note: "Compare open-source and proprietary AI coding tools" },
+  ],
+  continue: [
+    { href: "/topics/coding", anchor: "AI coding assistant", note: "Compare AI code editors, terminal agents, and IDE extensions" },
+  ],
+  opencode: [
+    { href: "/topics/coding", anchor: "best AI coding agents", note: "Compare terminal coding agents, AI code IDEs, and open-source tools" },
+  ],
+  openhands: [
+    { href: "/topics/coding", anchor: "AI coding agents", note: "Compare autonomous coding agents for repositories and issues" },
+  ],
+  qoder: [
+    { href: "/topics/coding", anchor: "AI coding assistant", note: "Compare AI code IDEs, VS Code and JetBrains extensions, and terminal agents" },
+  ],
+  // Chat assistants and research
+  chatgpt: [
+    { href: "/compare/chatgpt-vs-claude", anchor: "Claude vs ChatGPT", note: "Compare long-context reasoning in Claude with ChatGPT's breadth" },
+    { href: "/compare/chatgpt-vs-perplexity", anchor: "Perplexity vs ChatGPT", note: "Compare citation-first research with ChatGPT's creation tools" },
+  ],
+  perplexity: [
+    { href: "/compare/chatgpt-vs-perplexity", anchor: "Perplexity vs ChatGPT", note: "Compare Perplexity's cited answers with ChatGPT's content tools" },
+  ],
+  // Prompt Library
+  lovable: [
+    { href: "/tools/prompt-library", anchor: "UI prompt library for vibe coders", note: "Free layout prompts that pair with Lovable app builds" },
+  ],
+  // Polymer
+  hex: [
+    { href: "/tools/polymer", anchor: "Polymer", note: "No-code spreadsheet to searchable data app builder" },
+  ],
+  "tableau-pulse": [
+    { href: "/tools/polymer", anchor: "Polymer", note: "Spreadsheet to interactive data app builder for non-analysts" },
+  ],
+  evidence: [
+    { href: "/tools/polymer", anchor: "Polymer", note: "No-code alternative for turning spreadsheets into shareable data apps" },
+  ],
+  duckdb: [
+    { href: "/tools/polymer", anchor: "Polymer", note: "No-code data app builder compared with in-process SQL analytics" },
+  ],
+  // Amazon Rekognition
+  supervision: [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "Managed AWS image and video analysis API" },
+  ],
+  "sam-2": [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "Managed image and video labeling, OCR, and face search on AWS" },
+  ],
+  "viso-suite": [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "AWS managed computer vision API compared with an enterprise vision platform" },
+  ],
+  "label-studio": [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "Managed vision API with Custom Labels versus open-source data labeling" },
+  ],
+  clarifai: [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "AWS managed image and video recognition compared with Clarifai" },
+  ],
+  roboflow: [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "Managed AWS vision API with Custom Labels compared with Roboflow" },
+  ],
+  "google-cloud-vision": [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "AWS image and video analysis API compared with Google Cloud Vision" },
+  ],
+  // Google Flow Music
+  suno: [
+    { href: "/tools/google-flow-music", anchor: "Google Flow Music commercial licensing", note: "How Flow Music handles royalty-free tracks, stems, and paid commercial use" },
+  ],
+  udio: [
+    { href: "/tools/google-flow-music", anchor: "Google Flow Music", note: "AI audio workspace with stem export and subscription licensing" },
+  ],
+  elevenlabs: [
+    { href: "/tools/google-flow-music", anchor: "Google Flow Music", note: "AI music generator with commercial licensing on paid plans" },
+  ],
+  "fish-audio": [
+    { href: "/tools/google-flow-music", anchor: "Google Flow Music", note: "Generative music and stem export with paid commercial licensing" },
+  ],
+  "seedance-2-5": [
+    { href: "/tools/google-flow-music", anchor: "Google Flow Music", note: "AI music generator for soundtracks, sound effects, and stems" },
   ],
   // Claude Haiku 5.5 pricing
   "gpt-6-2-sol-vs-haiku-5-5": [
@@ -408,9 +715,41 @@ const TOOL_RELATED: Record<string, RelatedLink[]> = {
 const COMPARE_RELATED: Record<string, RelatedLink[]> = {
   "lm-studio-vs-ollama": [
     { href: "/compare/deepseek-harness-vs-lm-studio", anchor: "DeepSeek Harness vs LM Studio", note: "Which tool runs local models and which one benchmarks them" },
+    { href: "/compare/ollama-vs-vllm", anchor: "Ollama vs vLLM", note: "How local desktop inference compares with production GPU serving" },
   ],
   "ollama-vs-vllm": [
     { href: "/compare/deepseek-harness-vs-lm-studio", anchor: "DeepSeek Harness vs LM Studio", note: "Local LLM serving compared with DeepSeek evaluation tooling" },
+    { href: "/topics/coding", anchor: "AI coding agents", note: "Compare coding agents, editors, and local model workflows" },
+  ],
+  "cursor-vs-windsurf": [
+    { href: "/topics/coding", anchor: "best AI coding assistants", note: "Compare AI code IDEs, terminal agents, and open-source coding helpers" },
+  ],
+  "aider-vs-cline": [
+    { href: "/topics/coding", anchor: "AI coding agents", note: "Compare terminal agents, IDE assistants, and autonomous coding tools" },
+  ],
+  "aider-vs-cursor": [
+    { href: "/topics/coding", anchor: "AI coding assistant", note: "Compare terminal and IDE approaches to AI coding in one hub" },
+  ],
+  "cline-vs-cursor": [
+    { href: "/topics/coding", anchor: "AI code IDE", note: "Compare AI code editors, extensions, and coding agents" },
+  ],
+  "cursor-vs-zed": [
+    { href: "/topics/coding", anchor: "best AI coding agents", note: "Compare AI-first editors, open-source editors, and agentic coding tools" },
+  ],
+  "aider-vs-windsurf": [
+    { href: "/topics/coding", anchor: "AI coding agent", note: "Compare terminal pair programming with an agentic AI IDE" },
+  ],
+  "chatgpt-vs-gemini": [
+    { href: "/compare/chatgpt-vs-claude", anchor: "Claude vs ChatGPT", note: "Compare Claude's long-context work with ChatGPT's breadth" },
+  ],
+  "claude-vs-gemini": [
+    { href: "/compare/chatgpt-vs-claude", anchor: "Claude vs ChatGPT", note: "Compare Claude's long-context work with ChatGPT's breadth" },
+  ],
+  "amazon-rekognition-vs-google-cloud-vision": [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition pricing", note: "Pay-as-you-go image and video pricing plus free-tier details" },
+  ],
+  "clarifai-vs-google-cloud-vision": [
+    { href: "/tools/amazon-rekognition", anchor: "Amazon Rekognition", note: "Managed AWS image and video analysis API for comparison" },
   ],
   "gpt-6-2-sol-vs-haiku-5-5": [
     { href: "/journal/claude-haiku-5-5-benchmarks-and-pricing", anchor: "Claude Haiku 5.5 pricing", note: "Full price tiers, cache rates, and benchmarks for Haiku 5.5" },

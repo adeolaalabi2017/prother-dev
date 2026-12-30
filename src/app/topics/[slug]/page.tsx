@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, Compass, Scale, Sparkles, Star } from "lucide-react";
 import { getTopicBySlug, TOPICS } from "@/lib/topics";
+import { getTopicGuide } from "@/lib/topic-guides";
+import { DeepDiveSections, QuickAnswerCard } from "@/components/prother/seo-enhancements";
 import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
 import { Breadcrumbs } from "@/lib/breadcrumbs";
 import { ToolLogo } from "@/components/prother/tool-logo";
@@ -114,12 +116,33 @@ export default async function TopicPage({ params }: Params) {
 
   const otherTopics = TOPICS.filter((t) => t.slug !== topic.slug).slice(0, 4);
 
+  const guide = getTopicGuide(topic.slug);
+  const topicFaqs = guide?.sections.flatMap((section) => section.faqs ?? []) ?? [];
+  const faqJsonLd =
+    topicFaqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: topicFaqs.map((f) => ({
+            "@type": "Question",
+            name: f.q,
+            acceptedAnswer: { "@type": "Answer", text: f.a },
+          })),
+        }
+      : null;
+
   return (
     <div className="min-h-screen bg-ink pb-20">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(itemListJsonLd) }}
       />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
+        />
+      )}
 
       {/* Header banner */}
       <div className="border-b border-white/10 bg-gradient-to-b from-white/[0.04] to-transparent">
@@ -157,6 +180,60 @@ export default async function TopicPage({ params }: Params) {
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        {guide?.quickAnswer && <QuickAnswerCard answer={guide.quickAnswer} />}
+
+        {guide?.picks && guide.picks.length > 0 && (
+          <section aria-label="Top picks by workflow" className="mt-10">
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ember">
+              Top picks by workflow
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
+              Start with the right coding tool
+            </h2>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {guide.picks.map((pick) => (
+                <Link
+                  key={pick.slug}
+                  href={`/tools/${pick.slug}`}
+                  className="group flex flex-col rounded-xl border border-white/10 bg-white/[0.02] p-5 transition-all hover:-translate-y-0.5 hover:border-ember/40 hover:bg-white/[0.04]"
+                >
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-ember">
+                    {pick.label}
+                  </span>
+                  <h3 className="mt-2 text-lg font-semibold text-white transition-colors group-hover:text-ember">
+                    {pick.name}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/60">
+                    {pick.note}
+                  </p>
+                  <span className="mt-4 inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-wider text-ember">
+                    View listing
+                    <ArrowUpRight className="size-3" aria-hidden />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        <DeepDiveSections sections={guide?.sections} />
+
+        {guide && tools.length > 0 && (
+          <div className="mt-14 flex flex-wrap items-end justify-between gap-3 border-t border-white/10 pt-10">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.25em] text-white/50">
+                Full directory
+              </p>
+              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white">
+                All AI coding tools in this hub
+              </h2>
+            </div>
+            <span className="font-mono text-xs uppercase tracking-wider text-white/45">
+              {total} {total === 1 ? "tool" : "tools"}
+            </span>
+          </div>
+        )}
+
         {/* Tool grid */}
         {tools.length === 0 ? (
           <div className="rounded-lg border border-dashed border-white/15 bg-white/[0.02] p-12 text-center">

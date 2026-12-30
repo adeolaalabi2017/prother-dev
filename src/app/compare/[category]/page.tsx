@@ -17,7 +17,7 @@ import {
 } from "@/lib/data";
 import { POPULAR_SHOWDOWNS } from "@/lib/showdowns";
 import { showdownEditorialFor } from "@/lib/showdown-editorial";
-import { QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
+import { DeepDiveSections, QuickAnswerCard, RelatedLinksBlock } from "@/components/prother/seo-enhancements";
 import { compareSeoOverride, relatedLinksFor } from "@/lib/seo-quick-wins";
 import { compareIntroFor } from "@/lib/compare-intros";
 import { cn } from "@/lib/utils";
@@ -362,17 +362,22 @@ export default async function CompareCategoryPage({ params }: Params) {
       url: `${siteBase}/compare/${slugA}-vs-${slugB}`,
     };
 
-    const faqJsonLd = editorial
-      ? {
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: editorial.faq.map((f) => ({
-            "@type": "Question",
-            name: f.q,
-            acceptedAnswer: { "@type": "Answer", text: f.a },
-          })),
-        }
-      : null;
+    const compareFaqs = [
+      ...(editorial?.faq ?? []),
+      ...(compareOverride?.sections?.flatMap((section) => section.faqs ?? []) ?? []),
+    ];
+    const faqJsonLd =
+      compareFaqs.length > 0
+        ? {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: compareFaqs.map((f) => ({
+              "@type": "Question",
+              name: f.q,
+              acceptedAnswer: { "@type": "Answer", text: f.a },
+            })),
+          }
+        : null;
 
     return (
       <div className="bg-ink pb-20 text-white md:pb-12">
@@ -702,6 +707,8 @@ export default async function CompareCategoryPage({ params }: Params) {
           {compareOverride?.quickAnswer && (
             <QuickAnswerCard answer={compareOverride.quickAnswer} />
           )}
+
+          <DeepDiveSections sections={compareOverride?.sections} />
 
           {/* Interactive Feature Matrix */}
           <section aria-label="Feature Matrix" className="mt-14 space-y-4">

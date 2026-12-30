@@ -38,6 +38,13 @@ describe("sitemap lastmod", () => {
     const dated = entries.filter((e) => e.lastModified !== undefined).map((e) => e.url);
     expect(dated).toEqual([expect.stringMatching(/\/tools\/dated-tool$/)]);
   });
+
+  test("/submit is listed in the sitemap and not redirected", async () => {
+    const entries = await sitemap();
+    expect(entries.some((e) => /\/submit$/.test(e.url))).toBe(true);
+    const redirects = readFileSync(join(import.meta.dir, "../../../public/_redirects"), "utf8");
+    expect(redirects).not.toMatch(/^\/submit\s+/m);
+  });
 });
 
 describe("generated image routes", () => {
