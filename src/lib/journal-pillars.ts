@@ -131,6 +131,7 @@ export const ARTICLE_DIRECTORY_LINKS: Record<string, ArticleDirectoryLink> = {
       "nemotron-3-5-super-vl",
       "lfm3",
       "gpt-6-1-terra",
+      "crystal",
     ],
     comparisonSlugs: [
       "claude-opus-5-5-vs-gpt-6-3-astra",
@@ -143,7 +144,7 @@ export const ARTICLE_DIRECTORY_LINKS: Record<string, ArticleDirectoryLink> = {
       "midjourney-vs-nano-banana-3",
     ],
     keyTakeaway:
-      "Twenty AI tools landed in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
+      "Twenty-one AI tools landed in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
   },
 };
 

@@ -1,6 +1,7 @@
 /**
  * Shared registry for the December 2026 hub page and its inbound links.
- * Tool slugs match the 20 live listings added in December 2026; compare
+ * Tool slugs match the 21 live listings added in December 2026: the 20
+ * December launch-round tools plus Crystal, added December 29, 2026. Compare
  * slugs match POPULAR_SHOWDOWNS entries added alongside them.
  *
  * AGENTS.md typography: zero em-dashes or en-dashes in any string.
@@ -10,7 +11,7 @@ export const DEC_2026_ARTICLE = {
   slug: "state-of-ai-tooling-december-2026",
   title: "State of AI tooling: December 2026",
   excerpt:
-    "A look at the 20 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
+    "A look at the 21 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
   readingMinutes: 6,
   image: "/journal/state-of-ai-tooling-december-2026/december-2026-api-pricing.png",
   imageAlt:
@@ -48,6 +49,11 @@ export const DEC_2026_TOOL_GROUPS: { categorySlug: string; slugs: string[] }[] =
   {
     categorySlug: "dev-platforms",
     slugs: ["strands-agents", "bedrock-agentcore"],
+  },
+  {
+    // Crystal joined on December 29, 2026, after the original December launch round.
+    categorySlug: "generative-content",
+    slugs: ["crystal"],
   },
 ];
 

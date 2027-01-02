@@ -18,9 +18,9 @@ export const dynamic = "force-static";
 
 const SITE_BASE = process.env.NEXT_PUBLIC_SITE_URL ?? "https://prother.dev";
 const PAGE_PATH = "/best-ai-tools-december-2026";
-const PAGE_TITLE = "Best AI Tools December 2026: 20 Verified Releases | Prother";
+const PAGE_TITLE = "Best AI Tools December 2026: 21 Verified Listings | Prother";
 const PAGE_DESCRIPTION =
-  "The 20 best AI tools added in December 2026, verified against vendor sources: GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Carbon, Nano Banana 3, Agenta, and more.";
+  "The 21 best AI tools added in December 2026, verified against vendor sources: GPT-6.3 Astra, GPT-6.2 Sol, Gemini 4 Carbon, Nano Banana 3, Crystal, and more.";
 
 export const metadata: Metadata = {
   title: PAGE_TITLE,
@@ -30,9 +30,10 @@ export const metadata: Metadata = {
     "AI tools December 2026",
     "new AI tools December 2026",
     "GPT-6.3 Astra",
-    "Nano Banana 3",
     "Gemini 4 Carbon",
+    "Nano Banana 3",
     "Agenta",
+    "Crystal",
   ],
   alternates: { canonical: PAGE_PATH },
   openGraph: {
@@ -67,7 +68,17 @@ type HubTool = {
   startingPrice: string | null;
   categoryName: string;
   categorySlug: string;
+  createdAt: number;
 };
+
+function addedDateLabel(ms: number): string {
+  return new Date(ms).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
 
 function pricingBadge(model: string, price: string | null): string {
   switch (model) {
@@ -99,6 +110,7 @@ async function getDecemberTools(): Promise<HubTool[]> {
         pricingModel: tools.pricingModel,
         startingPrice: tools.startingPrice,
         categoryId: tools.categoryId,
+        createdAt: tools.createdAt,
       })
       .from(tools)
       .where(and(eq(tools.status, "live"), inArray(tools.slug, DEC_2026_TOOL_SLUGS))),
@@ -129,6 +141,7 @@ async function getDecemberTools(): Promise<HubTool[]> {
         startingPrice: t.startingPrice ?? null,
         categoryName: cat?.name ?? "AI Tools",
         categorySlug: cat?.slug ?? group.categorySlug,
+        createdAt: t.createdAt,
       });
     }
   }
@@ -142,11 +155,11 @@ const HUB_FAQS = [
   },
   {
     q: "Which December 2026 tools are free or open source?",
-    a: "Open-source or free listings from December include Agenta (MIT, free to self-host), Strands Agents, Cloudflare Clef, EmbeddingGemma 2, LFM3, NVIDIA Nemotron 3.5 Bolt E4B, and Nemotron 3.5 Super VL. Genie 4 is listed as a free research preview with no public API.",
+    a: "Open-source or free listings from December include Crystal (GNU AGPL v3, free local-first Mac app), Agenta (MIT, free to self-host), Strands Agents, Cloudflare Clef, EmbeddingGemma 2, LFM3, NVIDIA Nemotron 3.5 Bolt E4B, and Nemotron 3.5 Super VL. Genie 4 is listed as a free research preview with no public API.",
   },
   {
     q: "How were these December 2026 tools verified?",
-    a: "Each listing is checked against the vendor's own site at listing time, and every pricing label carries the date it was last checked. The companion article, State of AI tooling: December 2026, records its own pricing checks from December 26 to 27, 2026 and flags anything Google or other vendors would not confirm.",
+    a: "Each listing is checked against the vendor's own site at listing time, and every pricing label carries the date it was last checked. The companion article, State of AI tooling: December 2026, records its own pricing checks from December 26 to 27, 2026 and flags anything Google or other vendors would not confirm. Crystal, added December 29, was verified against crystal.design and its GitHub repository on December 29, 2026.",
   },
   {
     q: "How can I compare December 2026 tools side by side?",
@@ -208,8 +221,9 @@ export default async function BestAiToolsDecember2026Page() {
             Best AI tools <span className="text-ember">December 2026</span>
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-white/65 sm:text-lg">
-            Twenty AI tools joined the Prother directory in December 2026. This
-            page gathers all of them in one place, links the
+            Twenty-one AI tools joined the Prother directory in December 2026:
+            20 in the original December launch round and Crystal, added
+            December 29. This page gathers all of them in one place, links the
             {" "}
             {DEC_2026_ARTICLE.title.toLowerCase()} review, and points to the new
             head-to-head comparisons that put December releases next to
@@ -267,7 +281,7 @@ export default async function BestAiToolsDecember2026Page() {
           </Link>
         </section>
 
-        {/* All 20 December tools */}
+        {/* All 21 December tools */}
         <section aria-label="All December 2026 tool listings" className="mt-16">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -320,6 +334,9 @@ export default async function BestAiToolsDecember2026Page() {
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-white/60">
                       {t.tagline}
+                    </p>
+                    <p className="mt-2 font-mono text-[10px] tracking-wider text-white/40 uppercase">
+                      Added {addedDateLabel(t.createdAt)}
                     </p>
                   </div>
                   <div className="mt-5 flex items-center justify-between border-t border-white/5 pt-3 text-xs">

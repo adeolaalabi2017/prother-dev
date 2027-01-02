@@ -8,7 +8,7 @@
 - [Submit a Tool](https://prother.dev/submit): How Prother handles tool suggestions and listing corrections
 - [Editorial Standards](https://prother.dev/about#standards): The six published quality standards required for directory indexing
 - [Journal](https://prother.dev/journal): Editorial deep dives, analysis, and AI ecosystem guides
-- [Best AI Tools December 2026](https://prother.dev/best-ai-tools-december-2026): Hub for the 20 tools added in December 2026, the December review, and new head-to-head comparisons
+- [Best AI Tools December 2026](https://prother.dev/best-ai-tools-december-2026): Hub for the 21 tools added in December 2026, including Crystal, the December review, and new head-to-head comparisons
 - [RSS Feed](https://prother.dev/rss.xml): Real-time syndication feed of newly published articles and tool updates
 
 ## Taxonomy & Categories

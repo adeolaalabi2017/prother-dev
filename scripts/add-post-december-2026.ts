@@ -5,7 +5,7 @@ const SLUG = "state-of-ai-tooling-december-2026";
 const ID = "post_state_of_ai_tooling_dec_2026";
 const TITLE = "State of AI tooling: December 2026";
 const EXCERPT =
-  "A look at the 20 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.";
+  "A look at the 21 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.";
 const CATEGORY = "Ecosystem";
 const AUTHOR = "Prother Editorial";
 const READING_MINUTES = 6;
@@ -24,7 +24,7 @@ const KEYWORDS =
   "best AI tools December 2026, GPT-6.3 Astra pricing, Nano Banana 3 API pricing, Agenta vs Bedrock AgentCore, Strands Agents";
 const NOW_MS = 1798397979000; // 2026-12-27T18:59:39Z
 
-const BODY = `We added 20 tools to Prother in December, the busiest month the directory has had so far. Most of the action landed in places that actually change what you'll pay or how you'll wire things up next quarter: model pricing, image pipelines that now behave like layered design files, and agent runtimes you can run without crossing your fingers.
+const BODY = `We added 20 tools to Prother in December's launch round, and [Crystal](/tools/crystal) joined on December 29 as the 21st December listing. It was the busiest month the directory has had so far. Most of the action landed in places that actually change what you'll pay or how you'll wire things up next quarter: model pricing, image pipelines that now behave like layered design files, and agent runtimes you can run without crossing your fingers.
 
 If you're shopping for the best AI tools in December 2026, here's how the releases shake out, with the vendor numbers checked directly where we could fetch them.
 
@@ -39,15 +39,15 @@ What caught our eye is the price card: $8.00 per 1M input tokens, $0.40 cached, 
 
 One caveat worth watching on OpenAI's side: those rates only cover standard context up to 272K input tokens. Cross that line on Astra and long-context pricing kicks in ($16.00 input, $0.80 cached, $60.00 output). GPT-6.3 Astra supports Fast mode, not Ultrafast; GPT-6.2 Astra and Sol support Batch at 50%, Fast at 2x, and Ultrafast at 3x through February 28, 2027.
 
-Google and Meta filled out the middle of the bracket. Gemini 4 Argon (coding and agentic work) and Gemini 4 Carbon (long-horizon and cybersecurity work) joined our directory at the announced $2 input / $10 output introductory tier. When we re-checked Google's live Gemini API pricing page on Dec 27, 2026, Argon didn't appear on the table at all, and Carbon was listed at $4.00 input / $0.20 cached / $20.00 output with no free tier. We're keeping the intro note flagged on the directory listings until the owner decides whether to update them. Meta, meanwhile, put its first closed frontier model, Muse Wonder (\`muse-wonder-1.0\`), at $4.00 / $0.20 / $20.00 on the Meta Model API (with Muse Wonder Full kept subscription-only inside Muse Code).
+Google and Meta filled out the middle of the bracket. Gemini 4 Argon (coding and agentic work) and Gemini 4 Carbon (long-horizon and cybersecurity work) were announced with a $2 input / $10 output introductory tier. When we re-checked Google's live Gemini API pricing page on Dec 27, 2026, Argon was no longer listed on the table at all, and Carbon was listed at $4.00 input / $0.20 cached / $20.00 output with no free tier. The directory listings now reflect that check: Carbon carries the live $4/$20 rates, and Argon is marked unconfirmed pending availability. Meta, meanwhile, put its first closed frontier model, Muse Wonder (\`muse-wonder-1.0\`), at $4.00 / $0.20 / $20.00 on the Meta Model API (with Muse Wonder Full kept subscription-only inside Muse Code).
 
 | Model | Vendor | Context | Input ($/1M) | Cached ($/1M) | Output ($/1M) | Source / notes |
 | --- | --- | --- | ---: | ---: | ---: | --- |
 | GPT-6.3 Astra | OpenAI | 1.05M (922K in) | $8.00 | $0.40 | $40.00 | openai.com/api/pricing (Dec 26). Long context (>272K in): $16 / $0.80 / $60. |
 | GPT-6.2 Astra | OpenAI | 1.05M (922K in) | $8.00 | $0.40 | $40.00 | Same standard rate as 6.3 Astra. Batch 50%, Fast 2x, Ultrafast 3x thru Feb 28, 2027. |
 | GPT-6.2 Sol | OpenAI | 1.05M (922K in) | $2.00 | $0.10 | $10.00 | developers.openai.com (Dec 27). 30-min cache writes are $2.50/1M. |
-| Gemini 4 Carbon | Google | Up to 1M decode | $4.00 | $0.20 | $20.00 | ai.google.dev/gemini-api/docs/pricing (Dec 27). Implicit caching only; no free tier. Listing still shows $2/$10 announced tier. |
-| Gemini 4 Argon | Google | Undisclosed | $2.00 (intro) | $0.10 (95% off) | $10.00 (intro) | Directory listing from launch announcement; not shown on Dec 27 pricing table. |
+| Gemini 4 Carbon | Google | Up to 1M decode | $4.00 | $0.20 | $20.00 | ai.google.dev/gemini-api/docs/pricing (Dec 27). Implicit caching only; no free tier. Matches the directory listing. |
+| Gemini 4 Argon | Google | Undisclosed | Unconfirmed | Unconfirmed | Unconfirmed | Announced at $2 / $10 intro with cached input 95% off; not listed on Google's Dec 27 pricing table, and the directory marks pricing unconfirmed. |
 | Muse Wonder 1.0 | Meta | 1M | $4.00 | $0.20 | $20.00 | dev.meta.ai/models/muse-wonder (Dec 27). Wonder Full is Muse Code sub only. |
 | Muse Ember 1.1 | Meta | 1M (512K out) | $0.07 | $0.002 | $0.35 | dev.meta.ai/models/muse-ember (Dec 26 & 27). Built for cheap subagent calls. |
 
@@ -105,16 +105,17 @@ For image editing pipelines, test Nano Banana 3 at 1K or 2K first. Under four ce
 
 And for agent infrastructure, pick Agenta if you want MIT open source and chat-facing channels out of the box, Bedrock AgentCore if your team already lives in AWS, or Strands Agents if you're building your own runtime and want Python, TypeScript, or Rust SDKs.
 
-All 20 December tools are live on prother.dev with their feature tables and honest pricing labels.
+All 21 December tools are live on prother.dev with their feature tables and honest pricing labels.
 
 ---
 
-## Editorial and verification notes (Dec 26 to 27, 2026)
+## Editorial and verification notes (Dec 26 to 29, 2026)
 
 - GPT-6.3 Astra and GPT-6.2 Astra rates ($8.00 / $0.40 / $40.00; >272K in $16 / $0.80 / $60): openai.com/api/pricing (fetched Dec 26) and Prother directory listings.
 - GPT-6.2 Sol rates ($2.00 / $0.10 / $10.00; 30-min cache write $2.50): developers.openai.com/api/docs/models/gpt-6.2-sol (fetched Dec 27).
 - Nano Banana 3 features and billing ($30.00/1M image output; $1.50/1M input; $7.50/1M text/thinking; $0.0336 1K, $0.0504 2K, $0.113 4K, $0.3402 8K; search grounding 5,000 free/mo then $14/1,000): ai.google.dev/gemini-api/docs/pricing (re-fetched Dec 27) and deepmind.google/models/nano-banana (fetched Dec 26).
-- Gemini 4 Carbon and Argon: Google's live pricing page (fetched Dec 27) lists \`gemini-4-carbon\` at $4.00 / $0.20 / $20.00 (implicit caching only, no free tier) and does not list \`gemini-4-argon\`. Prother's directory still shows the earlier $2/$10 introductory announced tier; both are kept transparent above pending owner call on updating those listings.
+- Gemini 4 Carbon and Argon: Google's live pricing page (fetched Dec 27) lists \`gemini-4-carbon\` at $4.00 / $0.20 / $20.00 (implicit caching only, no free tier) and does not list \`gemini-4-argon\`. The Prother directory listings were updated on Dec 27 to match: Carbon carries the $4/$20 rates and Argon is marked unconfirmed (unlisted Dec 27, 2026).
+- Crystal (added Dec 29): [Crystal](/tools/crystal), a free and open-source AI design tool under GNU AGPL v3, verified against crystal.design and github.com/crystal-inc/crystal; not part of the original 20-tool December launch round covered in the pricing sections above.
 - Muse Wonder 1.0 ($4.00 / $0.20 / $20.00, 1M context): dev.meta.ai/models/muse-wonder (fetched Dec 27). Wonder Full is Muse Code subscription only.
 - Muse Ember 1.1 ($0.07 / $0.002 / $0.35, 1M context): dev.meta.ai/models/muse-ember (fetched Dec 26 and Dec 27).
 - Agenta (MIT, Docker Compose/Kubernetes beta, Cloud free Hobby / $29 Starter / $299 Business, channels, models, API/SDK): agenta.ai (re-fetched Dec 26) and Dec 19 verification against agenta.ai/pricing and github.com/Agenta-AI/agenta.

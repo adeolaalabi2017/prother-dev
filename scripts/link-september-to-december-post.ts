@@ -16,7 +16,7 @@ import Database from "better-sqlite3";
 const SLUG = "state-of-ai-tooling-ecosystem-2026";
 const DEC_SLUG = "state-of-ai-tooling-december-2026";
 const MARKER = `/journal/${DEC_SLUG}`;
-const NOTE = `*December 2026 update: this is the September 2026 edition. Read the latest [State of AI tooling: December 2026](/journal/${DEC_SLUG}) for the 20 tools added in December and verified pricing checks.*`;
+const NOTE = `*December 2026 update: this is the September 2026 edition. Read the latest [State of AI tooling: December 2026](/journal/${DEC_SLUG}) for the 21 tools added in December and verified pricing checks.*`;
 
 const NOW = Date.now();
 

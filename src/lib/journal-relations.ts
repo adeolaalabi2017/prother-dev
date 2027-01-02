@@ -68,7 +68,7 @@ export const CURATED_JOURNAL_ARTICLES = [
     title: "State of AI tooling: December 2026",
     pillarId: "ecosystem-updates" as const,
     excerpt:
-      "A look at the 20 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
+      "A look at the 21 AI tools added to Prother in December 2026: flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes.",
     category: "Ecosystem",
     readingMinutes: 6,
     referencedTools: [
@@ -83,6 +83,7 @@ export const CURATED_JOURNAL_ARTICLES = [
       "muse-ember-1-1",
       "strands-agents",
       "bedrock-agentcore",
+      "crystal",
       "cloudflare-clef",
       "nova-2-5-sonic",
       "azure-ai-speech-llm",
@@ -109,7 +110,7 @@ export const CATEGORY_JOURNAL_LINKS: Record<
       slug: "state-of-ai-tooling-december-2026",
       title: "State of AI tooling: December 2026",
       excerpt:
-        "Flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes from the 20 tools added in December 2026.",
+        "Flat flagship token pricing, Nano Banana 3 layered image costs, and production agent runtimes from the 21 tools added in December 2026.",
       readingMinutes: 6,
     },
   ],
